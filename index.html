@@ -430,6 +430,161 @@ body.focus .tabbar{ transform:translateY(110%); }
 @keyframes pulse{ 0%{ scale:1; } 45%{ scale:1.07; } 100%{ scale:1; } }
 @keyframes icon-in{ from{ opacity:0; scale:.4; filter:blur(4px); } to{ opacity:1; scale:1; filter:blur(0); } }
 
+
+/* =====================================================================
+   Couche « Apple » : matières translucides, contrôles iOS, typo arrondie.
+   L'identité reste (couleurs, Globule, logo) ; les bords épais et les
+   ombres décalées laissent place à des surfaces douces et à de la profondeur.
+   ===================================================================== */
+:root{
+  --hair:color-mix(in srgb, var(--text) 12%, transparent);
+  --fill:color-mix(in srgb, var(--violet) 7%, var(--surface));
+  --fill-2:color-mix(in srgb, var(--text) 7%, transparent);
+  --elev-1:0 1px 2px rgba(42,10,74,.06), 0 6px 18px rgba(42,10,74,.07);
+  --elev-2:0 2px 6px rgba(42,10,74,.08), 0 18px 44px rgba(42,10,74,.16);
+  --f-round:ui-rounded, "SF Pro Rounded", "Outfit", system-ui, sans-serif;
+  --f-ui:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Outfit", system-ui, sans-serif;
+  --glass:color-mix(in srgb, var(--surface) 68%, transparent);
+  --glass-edge:rgba(255,255,255,.55);
+  --pill-bg:#fff;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --glass-edge:rgba(255,255,255,.12); --pill-bg:color-mix(in srgb, var(--surface) 70%, #fff 14%);
+  --elev-1:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25); --elev-2:0 2px 6px rgba(0,0,0,.35), 0 18px 44px rgba(0,0,0,.45); } }
+:root[data-theme="dark"]{ --glass-edge:rgba(255,255,255,.12); --pill-bg:color-mix(in srgb, var(--surface) 70%, #fff 14%); }
+
+/* Typographie : texte système, titres arrondis, interlettrage selon la taille */
+body{ font-family:var(--f-ui); letter-spacing:-.006em; -webkit-font-smoothing:antialiased; }
+h2.title, .page-head .title{ font-family:var(--f-round); font-weight:800; font-size:28px; letter-spacing:-.025em; line-height:1.1; }
+.zones h3, .gz-head h3, .sheet h3, .proto summary .t{ font-family:var(--f-round); font-weight:800; letter-spacing:-.02em; }
+.sheet h3{ font-size:22px; }
+.proto summary .t{ font-size:18px; }
+.section-label{ font-family:var(--f-ui); font-weight:600; font-size:13px; letter-spacing:.02em; text-transform:uppercase; color:var(--muted); margin:24px 16px 0; }
+.kv b, .mark b, .result .big, .gz-w, .intro-chip b, .step-row .n, .link-row .code{ font-family:var(--f-round); font-weight:800; letter-spacing:-.02em; }
+.thermo div, .zdot, .item .badge{ font-family:var(--f-round); font-weight:800; }
+
+/* Surfaces : plus de contour épais ni d'ombre décalée, de la profondeur douce */
+.panel, .list{ border:0; border-radius:22px; box-shadow:var(--elev-1); }
+.list{ background:var(--surface); }
+.item{ border-bottom:0; position:relative; }
+.item + .item::before, .tpl-row + .tpl-row::before, .ramp-row + .ramp-row::before{ content:""; position:absolute; top:0; left:66px; right:0; height:1px; background:var(--hair); transform:scaleY(.5); transform-origin:top; }
+.tpl-row{ border-bottom:0; position:relative; } .ramp-row{ border-bottom:0; position:relative; }
+.item .badge{ border:0; border-radius:12px; box-shadow:inset 0 0 0 1px rgba(42,10,74,.06); }
+.item:active{ background:var(--fill-2); }
+.kv div{ border:0; background:var(--fill); border-radius:16px; }
+.chip{ border:0; background:var(--fill-2); }
+.warn{ border:0; border-radius:14px; background:color-mix(in srgb, var(--jaune) 70%, var(--surface)); }
+.result{ border:0; background:var(--fill); border-radius:18px; }
+.gz-result{ background:#FFF1B8; }
+.ramp-result{ background:#FFE3D2; }
+.info-text, .proto-line, .formula, .ramp-box, .link-row{ border:0; background:var(--fill); }
+.link-row .btn{ box-shadow:none; }
+.viewing{ border:0; border-radius:14px; }
+.coach-news{ border:0; box-shadow:var(--elev-1); }
+
+/* Thermomètre des zones : capsule nette, séparations fines */
+.thermo{ border:0; height:44px; box-shadow:inset 0 0 0 1px rgba(42,10,74,.08); }
+.thermo .zi + .zi{ border-left:2px solid rgba(255,255,255,.7); }
+.zdot{ border:0; box-shadow:inset 0 0 0 1px rgba(42,10,74,.08); }
+.gz-band{ border-left:2px solid rgba(255,255,255,.8); border-right:2px solid rgba(255,255,255,.8); }
+.gz-legend .sw{ border:0; border-radius:4px; }
+
+/* Golden Zone : la carte dorée garde son éclat, sans contours */
+.gz-watts{ font-family:var(--f-round); font-weight:900; font-size:40px; letter-spacing:-.03em; -webkit-text-stroke:0; text-shadow:none; color:#2A0A4A; }
+.gz-star{ -webkit-text-stroke:0; color:#fff; text-shadow:0 1px 2px rgba(122,78,0,.35); }
+.golden .kv div{ border:0; background:rgba(255,255,255,.55); }
+.golden .btn{ border:0; box-shadow:0 1px 2px rgba(122,78,0,.2); }
+.gz-row, .gz-tag{ border:0; }
+
+/* Boutons : remplis, sans contour ; l'appui répond tout de suite (0,97) */
+.btn{ border:0; box-shadow:none; background:var(--fill); color:var(--violet); font-weight:650; padding:12px 16px; min-height:46px; }
+.btn:active{ transform:scale(.97); box-shadow:none; opacity:.85; transition-duration:60ms; }
+.btn.rose, .btn.violet{ color:#fff; box-shadow:0 1px 2px rgba(42,10,74,.15), 0 6px 16px color-mix(in srgb, currentColor 0%, rgba(106,43,240,.18)); }
+.btn.rose{ box-shadow:0 1px 2px rgba(42,10,74,.15), 0 6px 16px rgba(255,45,142,.25); }
+.btn.jaune{ color:var(--ink); }
+.btn.ghost{ background:transparent; color:var(--violet); }
+.btn.danger{ background:color-mix(in srgb, var(--sang) 9%, var(--surface)); color:var(--sang); border:0; }
+.btn.big{ border-radius:20px; padding:14px 6px; }
+.ramp-row .btn{ box-shadow:none; }
+.sheet h3 .x{ background:var(--fill); color:var(--violet); min-height:34px; padding:6px 14px; font-size:15px; }
+
+/* Bouton d'icône : petite matière ronde */
+.icon-btn{ border:0; border-radius:50%; width:42px; height:42px; background:var(--glass); backdrop-filter:blur(18px) saturate(180%); -webkit-backdrop-filter:blur(18px) saturate(180%); box-shadow:var(--elev-1), inset 0 1px 0 var(--glass-edge); color:var(--violet); }
+.icon-btn:active{ transform:scale(.92); box-shadow:var(--elev-1); }
+
+/* Champs : remplis, sans contour, anneau violet au focus */
+.inp{ border:0; border-radius:12px; background:var(--fill-2); min-height:46px; transition:box-shadow 160ms var(--ease-out), background-color 160ms var(--ease-out); }
+.inp:focus{ outline:none; background:var(--surface); box-shadow:0 0 0 3px color-mix(in srgb, var(--violet) 35%, transparent); }
+.field > span{ font-weight:600; font-size:13px; }
+.rpe button{ border:0; background:var(--fill-2); }
+.info{ border:0; background:var(--fill-2); color:var(--violet); }
+
+/* Contrôle segmenté iOS : piste teintée, pastille blanche en relief */
+.seg{ border:0; border-radius:12px; padding:3px; background:var(--fill-2); gap:0; overflow:visible; }
+.seg button{ background:transparent; min-height:38px; border-radius:9px; font-weight:600; color:var(--text); }
+.seg button + button{ border-left:0; }
+.seg button[aria-pressed="true"]{ background:var(--pill-bg); color:var(--text); box-shadow:0 1px 3px rgba(42,10,74,.12), 0 3px 8px rgba(42,10,74,.08); }
+.seg.has-pill{ background:var(--fill-2); }
+.seg.has-pill button[aria-pressed="true"]{ background:transparent; box-shadow:none; color:var(--text); }
+.seg .pill{ background:var(--pill-bg); border-radius:9px; box-shadow:0 1px 3px rgba(42,10,74,.12), 0 3px 8px rgba(42,10,74,.08); }
+
+/* Barre d'onglets : capsule de verre qui flotte, le contenu défile dessous */
+.tabbar{ left:12px; right:12px; bottom:calc(8px + env(safe-area-inset-bottom,0px)); padding:6px; border:0; border-radius:28px; max-width:520px; margin:0 auto;
+  background:var(--glass); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%); box-shadow:var(--elev-2), inset 0 1px 0 var(--glass-edge); }
+.tabbar .inner{ max-width:none; gap:4px; }
+.tab{ border:0; border-radius:22px; padding:7px 2px 6px; font-weight:600; font-size:11px; letter-spacing:.01em; }
+.tab[aria-current="page"]{ border:0; box-shadow:none; color:#fff; }
+.tabbar .pill{ border:0; border-radius:22px; background:var(--rose); box-shadow:0 2px 8px rgba(255,45,142,.35); }
+.tabbar .inner.has-pill .tab[aria-current="page"]{ color:#fff; }
+body.focus .tabbar{ transform:translateY(calc(100% + 24px)); }
+
+/* Feuilles : matière épaisse, coins de 28, poignée ; on les ferme en glissant vers le bas */
+.backdrop{ background:rgba(26,6,51,.32); }
+.sheet{ border:0; border-radius:28px 28px 0 0; box-shadow:0 -1px 0 var(--glass-edge), 0 -10px 40px rgba(26,6,51,.22); overscroll-behavior:contain; }
+.sheet .grab{ width:38px; height:5px; opacity:.3; margin:0 auto 10px; padding:0; cursor:grab; touch-action:none; }
+.sheet .grab::before{ content:""; display:block; height:28px; margin:-12px -40px 0; }
+.sheet.dragging{ transition:none !important; animation:none !important; }
+.sheet.leaving.flung{ animation:none !important; }
+.tprog{ border-bottom:0; box-shadow:0 1px 0 var(--hair); background:var(--glass); backdrop-filter:blur(20px) saturate(180%); -webkit-backdrop-filter:blur(20px) saturate(180%); }
+.tprog-dots i{ border:0; background:var(--fill-2); }
+
+/* Réglages : lignes groupées façon iOS, interrupteurs iOS */
+.switch-row{ border:0; border-radius:16px; background:var(--fill); font-weight:600; min-height:50px; }
+.switch-row:active{ transform:none; background:var(--fill-2); }
+.switch-row .sw{ width:51px; height:31px; border:0; background:var(--fill-2); box-shadow:inset 0 0 0 1px rgba(42,10,74,.06); }
+.switch-row .sw::after{ top:2px; left:2px; width:27px; height:27px; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.18), 0 0 0 .5px rgba(0,0,0,.04);
+  transition:transform 320ms cubic-bezier(.3,1.35,.45,1), width 160ms var(--ease-out); }
+.switch-row:active .sw::after{ width:31px; }
+.switch-row[aria-checked="true"] .sw{ background:var(--violet); }
+.switch-row[aria-checked="true"] .sw::after{ transform:translateX(20px); background:#fff; }
+.switch-row[aria-checked="true"]:active .sw::after{ transform:translateX(16px); }
+.switch-row .sw-lang{ width:84px; background:var(--fill-2) !important; }
+.switch-row .sw-lang::after{ width:40px; height:27px; background:var(--pill-bg) !important; }
+.switch-row[aria-checked="true"] .sw-lang::after{ transform:translateX(40px); }
+.switch-row .sw-lang b{ color:var(--muted); font-weight:700; }
+.switch-row[aria-checked="false"] .sw-lang b:first-child, .switch-row[aria-checked="true"] .sw-lang b:last-child{ color:var(--text); }
+.sport-btn{ background:var(--fill); color:var(--text); border-radius:16px; min-height:50px; font-weight:600; }
+.sport-btn span:last-child{ color:var(--muted); font-size:20px; }
+.sport-pick .btn{ border:0; }
+.sport-pick .btn[aria-pressed="true"]{ box-shadow:0 0 0 3px color-mix(in srgb, var(--violet) 35%, transparent); }
+
+/* Toast : petite capsule de verre */
+.toast{ background:color-mix(in srgb, var(--ink) 88%, transparent); backdrop-filter:blur(20px) saturate(180%); -webkit-backdrop-filter:blur(20px) saturate(180%); box-shadow:var(--elev-2); bottom:calc(96px + env(safe-area-inset-bottom,0px)); }
+
+/* Graphiques : bulle de lecture en verre sombre */
+.bubble-tip{ background:color-mix(in srgb, var(--ink) 90%, transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-radius:14px; box-shadow:var(--elev-2); }
+
+/* Bulle de Globule : on garde la BD, en plus fin */
+.bubble{ border-width:2px; box-shadow:var(--elev-1); }
+.bubble::before{ border-left-width:2px; border-bottom-width:2px; }
+
+/* Accessibilité : moins de transparence, plus de contraste */
+@media (prefers-reduced-transparency: reduce){
+  .tabbar, .icon-btn, .toast, .tprog, .bubble-tip{ backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--surface); }
+  .toast, .bubble-tip{ background:var(--ink); }
+}
+@media (prefers-contrast: more){
+  .panel, .list, .tabbar, .sheet, .inp, .btn, .seg, .switch-row{ box-shadow:none; border:2px solid var(--line); }
+}
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{ animation-duration:.01ms !important; animation-delay:0ms !important; transition-duration:.01ms !important; }
 }
@@ -1679,8 +1834,77 @@ function closeSheet() {
   document.body.classList.remove('focus');
   $$('.sheet', bd).forEach(sheetOut);
   bd.classList.add('leaving');
+  if ($('.sheet.flung', bd)) bd.style.transition = 'background-color 200ms ease-out';
   later(() => bd.remove(), T_OUT + 40);
 }
+
+/* ---------- Feuilles : glisser vers le bas pour fermer (ressort, élan, élastique) ---------- */
+// Ressort réglé comme chez Apple : amortissement (1 = sans rebond) et réponse (en secondes)
+function springTo(from, to, v0, { damping = 1, response = .35 } = {}, onFrame, onDone) {
+  const k = Math.pow(2 * Math.PI / response, 2), c = 4 * Math.PI * damping / response;
+  let x = from, v = v0, last = performance.now(), raf;
+  const step = now => {
+    const dt = Math.min(.032, (now - last) / 1000); last = now;
+    const a = -k * (x - to) - c * v; v += a * dt; x += v * dt;
+    onFrame(x);
+    if (Math.abs(x - to) < .5 && Math.abs(v) < 20) { onFrame(to); if (onDone) onDone(); return; }
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(raf);
+}
+// Où va le geste : projection de l'élan comme le défilement d'iOS
+const projectV = (v, d = .998) => (v / 1000) * d / (1 - d);
+// Au-delà d'une limite, ça résiste de plus en plus au lieu de bloquer net
+const rubber = (o, dim, cst = .55) => (o * dim * cst) / (dim + cst * Math.abs(o));
+let sheetDrag = null;
+function sheetDragStart(sh, y, fromGrab) {
+  if (!sh || sh.dataset.consent || sh.classList.contains('focus-sheet') || sh.classList.contains('leaving') || RM()) return;
+  if (!fromGrab && sh.scrollTop > 0) return;
+  if (sh._stop) { sh._stop(); sh._stop = null; }
+  const cur = new DOMMatrix(getComputedStyle(sh).transform).m42 || 0; // on repart de la position affichée
+  sheetDrag = { sh, y0: y - cur, live: fromGrab, hist: [{ y, t: performance.now() }], fromGrab };
+}
+function sheetDragMove(y, e) {
+  const d = sheetDrag; if (!d) return;
+  const dy = y - d.y0;
+  if (!d.live) { if (dy > 10) { d.live = true; d.y0 += 10; } else if (dy < -4) { sheetDrag = null; return; } else return; }
+  if (e && e.cancelable) e.preventDefault();
+  d.sh.classList.add('dragging');
+  const off = y - d.y0;
+  const tY = off >= 0 ? off : rubber(off, d.sh.offsetHeight);
+  d.sh.style.transform = `translateY(${tY}px)`;
+  const bd = d.sh.parentElement; if (bd) bd.style.backgroundColor = `rgba(26,6,51,${.32 * Math.max(0, 1 - tY / d.sh.offsetHeight)})`;
+  d.hist.push({ y, t: performance.now() }); if (d.hist.length > 6) d.hist.shift();
+}
+function sheetDragEnd() {
+  const d = sheetDrag; sheetDrag = null; if (!d || !d.live) return;
+  const sh = d.sh, h = sh.offsetHeight, bd = sh.parentElement;
+  const a = d.hist[0], b = d.hist[d.hist.length - 1];
+  const v = b.t > a.t ? (b.y - a.y) / (b.t - a.t) * 1000 : 0; // px/s
+  const cur = new DOMMatrix(getComputedStyle(sh).transform).m42 || 0;
+  const end = cur + projectV(v);
+  const frame = x => { sh.style.transform = `translateY(${x}px)`; if (bd) bd.style.backgroundColor = `rgba(26,6,51,${.32 * Math.max(0, 1 - x / h)})`; };
+  if (end > h * .45 && v > -200) {
+    // Fermeture : on garde la vitesse du doigt jusqu'en bas
+    sh._stop = springTo(cur, h + 40, Math.max(v, 600), { damping: 1, response: .3 }, frame, () => { sh.classList.add('flung'); closeSheet(); });
+  } else {
+    // Retour : un léger rebond seulement si le geste avait de l'élan
+    sh._stop = springTo(cur, 0, v, { damping: Math.abs(v) > 300 ? .8 : 1, response: .3 }, frame, () => { sh.classList.remove('dragging'); sh.style.transform = ''; if (bd) bd.style.backgroundColor = ''; });
+  }
+}
+document.addEventListener('touchstart', e => {
+  const sh = e.target.closest && e.target.closest('.sheet:not(.leaving)'); if (!sh || e.touches.length > 1) return;
+  if (e.target.closest('input, textarea, select, .scrub, .chart')) return;
+  sheetDragStart(sh, e.touches[0].clientY, !!e.target.closest('.grab'));
+}, { passive: true });
+document.addEventListener('touchmove', e => { if (sheetDrag) sheetDragMove(e.touches[0].clientY, e); }, { passive: false });
+document.addEventListener('touchend', sheetDragEnd);
+document.addEventListener('touchcancel', sheetDragEnd);
+// À la souris : on attrape la poignée
+document.addEventListener('mousedown', e => { const g = e.target.closest && e.target.closest('.sheet:not(.leaving) .grab'); if (g) { e.preventDefault(); sheetDragStart(g.closest('.sheet'), e.clientY, true); } });
+document.addEventListener('mousemove', e => { if (sheetDrag) sheetDragMove(e.clientY); });
+document.addEventListener('mouseup', sheetDragEnd);
 const segHTML = (name, val) => `<div class="seg" role="group" aria-label="${T('Mesuré avec', 'Measured with')}" data-seg="${name}">
   ${Object.entries(SP().sources).map(([k, l]) => `<button type="button" data-val="${k}" aria-pressed="${val === k}">${l}</button>`).join('')}</div>`;
 const segVal = (root, name) => { const b = $(`[data-seg="${name}"] [aria-pressed="true"]`, root); return b ? b.dataset.val : null; };
