@@ -195,6 +195,20 @@ input.inp[type="date"]::-webkit-date-and-time-value{ text-align:left; }
 .step-row{ margin-bottom:6px; }
 .step-row .n{ font-family:var(--f-display); font-size:13px; text-align:center; }
 .step-row .inp{ padding:8px 6px; text-align:center; min-height:42px; border-radius:11px; }
+.step-row[hidden], .btn[hidden], .ramp-box[hidden]{ display:none; }
+.max-row{ display:grid; grid-template-columns:22px 1fr 1fr 1fr 1fr 30px; gap:6px; align-items:center; margin-bottom:6px; }
+.max-row .n{ font-family:var(--f-display); font-size:13px; text-align:center; }
+.max-row .inp{ padding:8px 6px; text-align:center; min-height:42px; border-radius:11px; }
+.max-row .del, .bt-dev .del{ border:0; background:none; font-size:20px; color:var(--muted); cursor:pointer; padding:0; min-width:30px; min-height:42px; }
+.max-box{ margin-top:12px; } .max-box h4{ margin:0 0 6px; font-size:18px; }
+.max-list{ display:grid; grid-template-columns:auto auto auto auto; gap:3px 10px; margin-top:8px; font-size:14px; font-variant-numeric:tabular-nums; }
+[aria-invalid="true"]{ outline:2px solid var(--sang); }
+.bt{ margin:0 0 12px; } .bt details{ font-size:14px; color:var(--muted); } .bt summary{ cursor:pointer; font-weight:600; } .bt p{ margin:6px 0 0; }
+.bt-devs{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; }
+.bt-devs .btn{ font-size:14px; padding:10px 8px; }
+.bt-dev{ display:flex; align-items:center; justify-content:space-between; gap:6px; background:var(--fill, var(--surface-2)); border-radius:14px; padding:4px 6px 4px 12px; min-width:0; }
+.bt-dev span{ min-width:0; } .bt-dev b{ display:block; font-size:17px; font-variant-numeric:tabular-nums; } .bt-dev small{ display:block; font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#bt-note{ margin-top:8px; } #bt-note:disabled{ opacity:.5; }
 .step-row .del{ border:0; background:none; font-size:20px; color:var(--muted); cursor:pointer; padding:0; }
 .result{ background:var(--surface-2); border:2.5px dashed var(--line); border-radius:16px; padding:12px; margin:12px 0; }
 .result .big{ font-family:var(--f-display); font-size:26px; line-height:1.1; }
@@ -280,7 +294,7 @@ input.inp[type="date"]::-webkit-date-and-time-value{ text-align:left; }
 .ramp-box[open] summary{ margin-bottom:10px; }
 .ramp-box .grid3{ grid-template-columns:repeat(3, minmax(0,1fr)); align-items:end; }
 .ramp-box .field > span{ font-size:12px; line-height:1.2; }
-.ramp-result{ background:#FFE3D2; border-color:#FC6719; }
+.ramp-result{ background:#FFE3D2; border-color:#FC6719; color:#2A0A4A; }
 .page-head{ display:flex; align-items:center; justify-content:space-between; margin:4px 0 2px; }
 .page-head .title{ margin:0; }
 .icon-btn{ width:46px; height:46px; border-radius:14px; border:2.5px solid var(--line); background:var(--surface); color:var(--text); display:grid; place-items:center; box-shadow:3px 3px 0 var(--shadow); cursor:pointer; transition:transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
@@ -296,6 +310,7 @@ input.inp[type="date"]::-webkit-date-and-time-value{ text-align:left; }
 .zvals{ display:flex; margin-top:6px; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
 .zvals span{ text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 1px; }
 .zvals.hr{ margin-top:6px; font-weight:500; color:var(--muted); font-size:11px; }
+.zvals.tight{ font-size:10.5px; letter-spacing:-.03em; }
 .zvals.hr + .zvals{ margin-top:2px; }
 .switch-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:10px 14px; border:2.5px solid var(--line); border-radius:16px; background:var(--surface-2); font:inherit; font-weight:700; color:var(--text); cursor:pointer; min-height:52px; margin:0 0 8px; text-align:left; }
 .switch-row:active{ transform:scale(.97); }
@@ -352,6 +367,12 @@ body.readonly [data-act="add-row"], body.readonly [data-act="add-iv"], body.read
 .intro-title{ margin:0; font-family:var(--f-display); font-size:44px; line-height:1; color:#fff; -webkit-text-stroke:1.5px #1A0633; text-shadow:4px 4px 0 #FF2D8E; }
 .intro-mascot{ margin:4px 0 -6px; filter:drop-shadow(0 18px 24px rgba(0,0,0,.35)); }
 .intro-say{ margin:0; font-family:var(--f-hand); font-size:22px; line-height:1.2; color:#FFE45C; }
+.intro-start{ width:100%; display:grid; gap:8px; margin-top:6px; color:#2A0A4A; }
+.intro-set{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(255,255,255,.1); border-radius:16px; padding:8px 8px 8px 14px; color:#fff; font-size:14px; font-weight:600; text-align:left; }
+.intro-set > div{ display:flex; align-items:center; gap:6px; }
+.intro-set button{ width:44px; height:44px; border:0; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:22px; font-weight:700; cursor:pointer; }
+.intro-set input{ width:76px; min-height:44px; border:0; border-radius:12px; background:#fff; color:#2A0A4A; text-align:center; font-size:18px; font-weight:800; }
+.intro-err{ margin:0; color:#FFE45C; font-size:13px; font-weight:600; } .intro-err:empty{ display:none; }
 .intro-chips{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; width:100%; margin-top:6px; }
 .intro-chip{ background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.35); border-radius:16px; padding:10px 8px; }
 .intro-chip b{ display:block; font-family:var(--f-display); font-size:20px; line-height:1.1; }
@@ -623,7 +644,7 @@ const kindLabel = k => (state.lang === 'en' && k && KIND_EN[k] ? KIND_EN[k] : k)
 const TPL_EN = { '8 × 5 min': '8 × 5 min', 'Intervalles longs GZ': 'Long GZ intervals', 'Intervalles courts GZ': 'Short GZ intervals' };
 const tplLabel = name => (state.lang === 'en' && name && TPL_EN[name] ? TPL_EN[name] : name);
 const PREF = (k, d) => { try { const v = localStorage.getItem('globule:' + k); return v == null ? d : v; } catch (e) { return d; } };
-const state = { gzMode: 'lt2', gzOff: { lo: 60, hi: 80 }, links: [], viewAs: null, viewName: '', coachReady: null, gzOn: true, zonesOpen: PREF('zones-open', '0') === '1', jRange: PREF('jrange', '8w'), lang: LANG0, allTests: [], allSessions: [], sport: 'bike', sports: null, protos: { bike: null, run: null }, tests: [], sessions: [], name: '', tab: 'home', user: null, mascotEvent: null, proto: null, templates: [], pick: 'lt1', gz: { lo: 2.3, hi: 3.0 } };
+const state = { gzMode: 'lt2', gzOff: { lo: 60, hi: 80 }, links: [], viewAs: null, viewName: '', coachReady: null, gzOn: true, zonesOpen: PREF('zones-open', '0') === '1', jRange: PREF('jrange', '8w'), lang: LANG0, allTests: [], allSessions: [], sport: 'bike', runUnit: PREF('run-unit', 'kmh') === 'pace' ? 'pace' : 'kmh', draft: null, sports: null, protos: { bike: null, run: null }, tests: [], sessions: [], name: '', tab: 'home', user: null, mascotEvent: null, proto: null, templates: [], pick: 'lt1', gz: { lo: 2.3, hi: 3.0 } };
 
 /* ---------- Outils ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -647,11 +668,13 @@ const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July
 const MONTHS = new Proxy(MONTHS_FR, { get: (t, k) => Reflect.get(state.lang === 'en' ? MONTHS_EN : t, k) });
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id' + Date.now() + Math.random().toString(16).slice(2));
 const byDateDesc = (a, b) => (b.date || '').localeCompare(a.date || '') || (b.created_at || '').localeCompare(a.created_at || '');
+// Course : affichage en km/h ou en min/km, au choix. Les données restent toujours enregistrées en km/h.
+const paceOn = () => state.runUnit === 'pace';
 // Deux profils : vélo (watts) et course (km/h). Le sport d'un test ou d'une séance se lit sur sa source.
 const SPORTS = {
   bike: { key: 'bike', get label() { return T('Vélo', 'Bike'); }, u: 'W', d: 0, im: 'numeric', get name() { return T('watts', 'watts'); }, get Name() { return T('Watts', 'Watts'); }, col: 'Watts', get les() { return T('les watts', 'your watts'); }, get measured() { return T('Watts mesurés avec', 'Watts measured with'); },
     sources: { get trainer() { return T('Home trainer', 'Indoor trainer'); }, get route() { return T('Route', 'Road'); } }, proto: { start: 140, step: 25, n: 7, dur: 5 }, lim: { start: [50, 500], step: [5, 100] } },
-  run: { key: 'run', get label() { return T('Course à pied', 'Running'); }, u: 'km/h', d: 1, im: 'decimal', get name() { return T('vitesse', 'speed'); }, get Name() { return T('Vitesse', 'Speed'); }, col: 'km/h', get les() { return T('la vitesse', 'your speed'); }, get measured() { return T('Vitesse mesurée avec', 'Speed measured with'); },
+  run: { key: 'run', get label() { return T('Course à pied', 'Running'); }, get u() { return paceOn() ? 'min/km' : 'km/h'; }, d: 1, get im() { return paceOn() ? 'numeric' : 'decimal'; }, get name() { return paceOn() ? T('allure', 'pace') : T('vitesse', 'speed'); }, get Name() { return paceOn() ? T('Allure', 'Pace') : T('Vitesse', 'Speed'); }, get col() { return paceOn() ? 'min/km' : 'km/h'; }, get les() { return T('la vitesse', 'your speed'); }, get measured() { return T('Vitesse mesurée avec', 'Speed measured with'); },
     sources: { get tapis() { return T('Tapis', 'Treadmill'); }, get piste() { return T('Extérieur', 'Outdoors'); } }, proto: { start: 10, step: 1, n: 6, dur: 4 }, lim: { start: [4, 25], step: [0.2, 3] } }
 };
 // Getters : le libellé suit la langue choisie (un spread figerait la langue du chargement)
@@ -660,12 +683,48 @@ const sportOf = r => (r && SPORTS.run.sources[r.source] ? 'run' : 'bike');
 const SP = (k) => SPORTS[k || state.sport] || SPORTS.bike;
 const isRun = () => state.sport === 'run';
 const bk = (bike, run) => (isRun() ? run : bike);
-const rnd = v => (v == null ? null : +Number(v).toFixed(SP().d));
-const fx = v => fmt(v, SP().d);
+const isPace = () => isRun() && paceOn();
+// Course : 3 décimales gardées en km/h, pour qu'une allure saisie (5:10) revienne à l'identique
+const spD = () => (isRun() ? 3 : 0);
+const rnd = v => (v == null ? null : +Number(v).toFixed(spD()));
+const fx = v => (isPace() && v != null ? paceRaw(v) || T('n.d.', 'n/a') : fmt(v, SP().d));
 const fxu = v => (v == null ? '?' : `${fx(v)} ${SP().u}`);
+// L'incrément d'un palier reste en km/h (ou W) : des sauts égaux en vitesse gardent les courbes comparables
+const stepU = () => (isRun() ? 'km/h' : 'W');
+const fxStep = v => `${fmt(v, SP().d)} ${stepU()}`;
+const xTick = v => (isPace() ? paceRaw(v) : fmt(v, Number.isInteger(+Number(v).toFixed(3)) ? 0 : 1));
+// Allure lue dans un champ : 5:30, 5'30, 5.30 ou 530 (clavier numérique). Rend des km/h.
+function parsePace(v) {
+  const t = String(v ?? '').trim(); let m = /^(\d{1,2})\s*[:'’.,]\s*(\d{2})\D*$/.exec(t);
+  if (!m) { const d = /^(\d{1,2}?)(\d{2})$/.exec(t); m = d && t.length >= 3 ? d : /^(\d{1,2})()$/.exec(t); }
+  if (!m) return null;
+  const sec = +m[1] * 60 + (+m[2] || 0);
+  return +(m[2] || 0) > 59 || sec < 60 ? null : +(3600 / sec).toFixed(3);
+}
+const inW = v => (v == null || v === '' ? '' : isPace() ? paceRaw(v) : inVal(isRun() ? +Number(v).toFixed(2) : v));
+const numW = v => (isPace() ? parsePace(v) : num(v));
+// Champ d'intensité : garde la valeur exacte tant que l'affichage n'est pas modifié
+const spdIn = v => `data-spd data-raw="${v ?? ''}" inputmode="${SP().im}" value="${inW(v)}"`;
+const spdOf = el => { if (!el) return null; const raw = num(el.dataset.raw); return raw != null && el.value === inW(raw) ? raw : numW(el.value); };
+const setSpd = (el, v) => { el.dataset.raw = v ?? ''; el.value = inW(v); };
+const badSpd = root => $$('[data-spd]', root).some(i => i.value.trim() && spdOf(i) == null);
+const badSpdMsg = () => (isPace() ? T('Une allure est mal écrite : attendu min:sec, par exemple 5:30.', 'A pace looks wrong: expected min:sec, for example 5:30.') : T(`${SP().Name} : un nombre est mal écrit.`, `${SP().Name}: a number looks wrong.`));
+document.addEventListener('change', e => { const i = e.target; if (!i.matches || !i.matches('[data-spd]')) return; const v = spdOf(i); if (v != null) setSpd(i, v); i.setAttribute('aria-invalid', String(!!i.value.trim() && v == null)); });
+const unitSeg = () => `<div class="seg" data-layout-id="run-unit" role="group" aria-label="${T('Unité en course à pied', 'Running unit')}">${[['kmh', 'km/h'], ['pace', 'min/km']].map(([k, l]) => `<button type="button" data-act="run-unit" data-val="${k}" aria-pressed="${state.runUnit === k}">${l}</button>`).join('')}</div>`;
+async function saveRunUnit(u) {
+  state.runUnit = u;
+  try { localStorage.setItem('globule:run-unit', u); } catch (e) { /* gardé en mémoire */ }
+  if (!DEMO && state.user) { const { error } = await updMeta({ data: { runUnit: u } }); if (error) toast(T('Pas enregistré : ', 'Not saved: ') + error.message); }
+}
+function loadRunUnit(meta) { if (meta && (meta.runUnit === 'pace' || meta.runUnit === 'kmh')) state.runUnit = meta.runUnit; }
 // Allure en min/km pour la course
 const paceRaw = kmh => { if (!kmh) return ''; const t = Math.round(3600 / kmh); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-const paceRange = (lo, hi) => (isRun() && lo != null && hi != null ? T(`${paceRaw(lo)} à ${paceRaw(hi)} /km`, `${paceRaw(lo)} to ${paceRaw(hi)} /km`) : '');
+// L'autre unité, en petit à côté de celle choisie
+const altU = v => (isPace() ? `${fmt(v, 1)} km/h` : `${paceRaw(v)} /km`);
+const altRange = (lo, hi) => (isRun() && lo != null && hi != null ? (isPace() ? T(`${fmt(lo, 1)} à ${fmt(hi, 1)} km/h`, `${fmt(lo, 1)} to ${fmt(hi, 1)} km/h`) : T(`${paceRaw(lo)} à ${paceRaw(hi)} /km`, `${paceRaw(lo)} to ${paceRaw(hi)} /km`)) : '');
+// Plus lent / plus vite : en min/km le signe s'inverse
+const slower = () => (isPace() ? '&gt;' : '&lt;'), faster = () => (isPace() ? '&lt;' : '&gt;');
+const slowerAlt = () => (isPace() ? '&lt;' : '&gt;'), fasterAlt = () => (isPace() ? '&gt;' : '&lt;');
 const SESSION_KINDS = ['Golden Zone', 'Intervalles', 'Endurance', 'Autre'];
 
 /* ---------- Mouvement ---------- */
@@ -1381,7 +1440,7 @@ async function deleteAccount() {
   if (!confirm(T('Dernière confirmation : tout effacer maintenant ?', 'Last check: erase everything now?'))) return;
   const { error } = await sb.rpc('delete_my_account');
   if (error) { toast(T('Suppression impossible : ', 'Could not delete: ') + error.message); return; }
-  try { ['has-account', 'templates', 'ftp', 'gzon', 'sport', 'sports', 'proto', 'proto-run', 'gz3'].forEach(k => localStorage.removeItem('globule:' + k)); } catch (e) { /* rien à nettoyer */ }
+  try { ['has-account', 'templates', 'ftp', 'gzon', 'sport', 'sports', 'proto', 'proto-run', 'gz3', 'run-unit'].forEach(k => localStorage.removeItem('globule:' + k)); } catch (e) { /* rien à nettoyer */ }
   await sb.auth.signOut();
   state.user = null; state.viewAs = null; state.links = []; state.tests = []; state.sessions = []; state.allTests = []; state.allSessions = [];
   document.body.classList.remove('readonly'); closeSheet();
@@ -1393,7 +1452,7 @@ async function deleteAccount() {
 function testIntro() {
   if ($('.intro')) return;
   const P = proto(), n = state.allTests.filter(t => t.kind === 'steps' && sportOf(t) === state.sport).length + 1;
-  const last = rnd(P.start + (P.n - 1) * P.step);
+  state.draft = { start: P.start, step: P.step };
   const kit = isRun()
     ? [T('Tapis réglé à 1 % de pente', 'Treadmill set to 1% incline'), T('Lecteur de lactate et bandelettes', 'Lactate meter and strips'), T('Lancettes, coton, lingette sèche', 'Lancets, cotton, dry wipe'), T('Ceinture cardio', 'Heart rate strap')]
     : [T('Home trainer en mode ERG', 'Trainer in ERG mode'), T('Lecteur de lactate et bandelettes', 'Lactate meter and strips'), T('Lancettes, coton, lingette sèche', 'Lancets, cotton, dry wipe'), T('Ceinture cardio', 'Heart rate strap')];
@@ -1407,12 +1466,14 @@ function testIntro() {
       <h2 class="intro-title">${T('Test paliers', 'Step test')}</h2>
       <div class="intro-mascot">${globuleSVG(150)}</div>
       <p class="intro-say">${T('Silence au labo… enfile ta blouse, on mesure tes seuils.', 'Quiet in the lab… put your coat on, we are measuring your thresholds.')}</p>
-      <div class="intro-chips">${chip(fxu(P.start), T('départ', 'start'))}${chip('+' + fxu(P.step), T('par palier', 'per step'))}${chip(`${P.dur} min`, T('+ 30 s de pause', '+ 30 s pause'))}${chip(P.n, T(`paliers, jusqu'à ${fxu(last)}`, `steps, up to ${fxu(last)}`))}</div>
+      <div class="intro-start" id="intro-start"></div>
+      <div class="intro-chips">${chip(`${P.dur} min`, T('+ 30 s de pause', '+ 30 s pause'))}<div class="intro-chip"><b>${P.n}</b><span id="in-last"></span></div></div>
       <ul class="intro-kit">${kit.map(k => `<li><span class="tick" aria-hidden="true">✓</span>${k}</li>`).join('')}</ul>
       <p class="intro-hint">${T(bk('Objectif : dépasser 5 mmol. Je note, toi tu pédales.', 'Objectif : dépasser 5 mmol. Je note, toi tu cours.'), 'Goal: go past 5 mmol. I take notes, you do the work.')}</p>
       <button type="button" class="btn rose intro-go" data-act="intro-go">${T('C\'est parti', "Let's go")}</button>
     </div>`;
   document.body.appendChild(el);
+  introStart();
   document.body.classList.add('focus');
   document.body.style.overflow = 'hidden';
   const svg = $('.intro-mascot .globule', el); if (svg) setMascot(svg, 'hello');
@@ -1424,10 +1485,40 @@ function testIntro() {
   seq('.intro-title', [{ opacity: 0, transform: 'translateY(-24px) scale(1.12)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 480, delay: 140 });
   seq('.intro-mascot', [{ opacity: 0, transform: 'translateY(60px) scale(.6)' }, { opacity: 1, transform: 'translateY(-8px) scale(1.05)', offset: .7 }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 260, easing: 'cubic-bezier(.34,1.56,.64,1)' });
   seq('.intro-say', [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 640 });
+  seq('.intro-start', [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 700 });
   seq('.intro-chip', [{ opacity: 0, transform: 'translateY(14px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 760, stagger: 60 });
   seq('.intro-kit li', [{ opacity: 0, transform: 'translateX(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 1000, stagger: 70 });
   seq('.intro-hint', [{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 1320 });
   seq('.intro-go', [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1.06)', offset: .7 }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 1400, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+}
+// Départ et incrément choisis pour ce test (le protocole enregistré ne change pas)
+function introStart() {
+  const box = $('#intro-start'), D = state.draft; if (!box || !D) return;
+  const row = (id, lab, input) => `<div class="intro-set"><span>${lab}</span><div><button type="button" data-act="in-adj" data-k="${id}" data-d="-1" aria-label="${T('Moins', 'Less')}">−</button>${input}<button type="button" data-act="in-adj" data-k="${id}" data-d="1" aria-label="${T('Plus', 'More')}">+</button></div></div>`;
+  box.innerHTML = `${isRun() ? unitSeg() : ''}
+    ${row('start', T(`Départ (${SP().u})`, `Start (${SP().u})`), `<input id="in-start" ${spdIn(D.start)} aria-label="${T('Départ du test', 'Test start')}">`)}
+    ${row('step', T(`Par palier (${stepU()})`, `Per step (${stepU()})`), `<input id="in-step" inputmode="${isRun() ? 'decimal' : 'numeric'}" value="${inVal(D.step)}" aria-label="${T('Augmentation par palier', 'Increase per step')}">`)}
+    <p class="intro-err" role="alert"></p>`;
+  $$('.seg', box).forEach(g => syncPill(g, false));
+  $('#in-start').addEventListener('input', e => { D.start = rnd(spdOf(e.target)); introLast(); });
+  $('#in-step').addEventListener('input', e => { D.step = rnd(num(e.target.value)); introLast(); });
+  introLast();
+}
+function introOk() { const D = state.draft, L = SP().lim; return !!D && D.start >= L.start[0] && D.start <= L.start[1] && D.step >= L.step[0] && D.step <= L.step[1]; }
+function introLast() {
+  const D = state.draft, L = SP().lim, ok = introOk(), P = proto(), last = $('#in-last'); if (!last) return;
+  last.textContent = ok ? T(`paliers, jusqu'à ${fxu(rnd(D.start + (P.n - 1) * D.step))}`, `steps, up to ${fxu(rnd(D.start + (P.n - 1) * D.step))}`) : T('paliers', 'steps');
+  $('.intro-err').textContent = ok ? '' : T(`Départ entre ${fx(L.start[0])} et ${fxu(L.start[1])}, +${fmt(L.step[0], SP().d)} à ${fxStep(L.step[1])}.`, `Start between ${fx(L.start[0])} and ${fxu(L.start[1])}, +${fmt(L.step[0], SP().d)} to ${fxStep(L.step[1])}.`);
+}
+function introAdjust(k, d) {
+  const D = state.draft, L = SP().lim[k]; if (!D) return;
+  const P = proto(); if (D[k] == null) D[k] = P[k];
+  if (k === 'step') D.step = rnd(D.step + d * bk(5, 0.1));
+  // En allure : 5 s par appui, et « + » veut toujours dire plus vite
+  else D.start = isPace() ? rnd(3600 / (Math.round(3600 / D.start / 5) * 5 - d * 5)) : rnd(D.start + d * bk(5, 0.5));
+  D[k] = Math.max(L[0], Math.min(L[1], D[k]));
+  if (k === 'start') setSpd($('#in-start'), D.start); else $('#in-step').value = inVal(D.step);
+  introLast();
 }
 function closeIntro(then) {
   const el = $('.intro'); if (!el) { if (then) then(); return; }
@@ -1439,12 +1530,13 @@ function closeIntro(then) {
 // Progression du test en mode focus : un point par palier, rempli quand le lactate est noté
 function testProgress(root) {
   const bar = $('#tprog', root); if (!bar) return;
-  const rows = $$('.step-row', root);
-  const done = rows.map(r => num($('[data-k="la"]', r).value) != null);
+  const max = maxShown(root), rows = $$(max ? '.max-row' : '.step-row', root);
+  const lastMax = max ? maxRows(root).map(maxFilled).lastIndexOf(true) : -1;
+  const done = rows.map((r, i) => (max ? i <= lastMax : num($('[data-k="la"]', r).value) != null));
   const cur = done.indexOf(false);
   const a = analyzeSteps({ data: { steps: readSteps(root) } });
   bar.innerHTML = `<div class="tprog-dots">${rows.map((r, i) => `<i class="${done[i] ? 'on' : ''}${i === cur ? ' cur' : ''}" title="${T('Palier', 'Step')} ${i + 1}"></i>`).join('')}</div>
-    <span>${cur < 0 ? T('Tous les paliers notés', 'All steps logged') : T(`Palier ${cur + 1} sur ${rows.length}`, `Step ${cur + 1} of ${rows.length}`)}${a.maxLa != null ? ` · ${fmt(a.maxLa, 1)} mmol max` : ''}</span>`;
+    <span>${max ? T('Test max · ', 'Max test · ') : ''}${cur < 0 ? T('Tous les paliers notés', 'All steps logged') : T(`Palier ${cur + 1} sur ${rows.length}`, `Step ${cur + 1} of ${rows.length}`)}${!max && a.maxLa != null ? ` · ${fmt(a.maxLa, 1)} mmol max` : ''}</span>`;
 }
 // Pseudo proposé par défaut : aucun vrai nom n'est nécessaire
 const randomPseudo = () => T('Cobaye n° ', 'Lab rat #') + (1000 + Math.floor(Math.random() * 9000));
@@ -1487,10 +1579,10 @@ function zonesPanel(Z) {
   // Valeur courte sous chaque zone : watts en vélo, allure en course à pied
   const short = i => {
     const lo = i > 0 ? b[i - 1] : null, hi = i < 4 ? b[i] : null;
-    const v = x => (isRun() ? paceRaw(x) : fx(x));
-    if (i === 0) return hi != null ? (isRun() ? `&gt; ${v(hi)}` : `&lt; ${v(hi)}`) : '?';
+    const v = x => (isRun() && !isPace() ? fx(x).replace(/[.,]0$/, '') : fx(x));
+    if (i === 0) return hi != null ? `${slower()} ${v(hi)}` : '?';
     if (lo == null) return '?';
-    if (hi == null) return isRun() ? `&lt; ${v(lo)}` : `&gt; ${v(lo)}`;
+    if (hi == null) return `${faster()} ${v(lo)}`;
     return `${v(lo)}–${v(hi)}`;
   };
   const shortHr = i => {
@@ -1502,11 +1594,11 @@ function zonesPanel(Z) {
   };
   const range = i => {
     const lo = i > 0 ? b[i - 1] : null, hi = i < 4 ? b[i] : null;
-    const pc = (a, b) => (isRun() ? (a != null && b != null ? paceRange(a, b) : a != null ? `${paceRaw(a)} /km` : '') : '');
+    const pc = (a, b) => (isRun() ? (a != null && b != null ? altRange(a, b) : a != null ? altU(a) : '') : '');
     const j = (...x) => x.filter(Boolean).join('<br>');
-    if (i === 0) return { w: `&lt; ${W(hi)}`, h: j(isRun() && hi != null ? `&gt; ${paceRaw(hi)} /km` : '', HR(hr[0]) ? `${T('FC', 'HR')} &lt; ${HR(hr[0])}` : '') };
-    if (i === 4) return hi == null && lo == null ? { w: T('n.d.', 'n/a'), h: T(`test arrêté sous ${fmt(L ? L.la5 : LA_I5, 1)} mmol`, `test stopped below ${fmt(L ? L.la5 : LA_I5, 1)} mmol`) } : { w: `&gt; ${W(lo)}`, h: j(isRun() ? `&lt; ${pc(lo)}` : '', HR(hr[3]) ? `${T('FC', 'HR')} &gt; ${HR(hr[3])}` : '') };
-    if (i === 3 && hi == null) return { w: `&gt; ${W(lo)}`, h: j(isRun() ? `&lt; ${pc(lo)}` : '', HR(hr[2]) ? `${T('FC', 'HR')} &gt; ${HR(hr[2])}` : '') };
+    if (i === 0) return { w: `${slower()} ${W(hi)}`, h: j(isRun() && hi != null ? `${slowerAlt()} ${altU(hi)}` : '', HR(hr[0]) ? `${T('FC', 'HR')} &lt; ${HR(hr[0])}` : '') };
+    if (i === 4) return hi == null && lo == null ? { w: T('n.d.', 'n/a'), h: T(`test arrêté sous ${fmt(L ? L.la5 : LA_I5, 1)} mmol`, `test stopped below ${fmt(L ? L.la5 : LA_I5, 1)} mmol`) } : { w: `${faster()} ${W(lo)}`, h: j(isRun() ? `${fasterAlt()} ${pc(lo)}` : '', HR(hr[3]) ? `${T('FC', 'HR')} &gt; ${HR(hr[3])}` : '') };
+    if (i === 3 && hi == null) return { w: `${faster()} ${W(lo)}`, h: j(isRun() ? `${fasterAlt()} ${pc(lo)}` : '', HR(hr[2]) ? `${T('FC', 'HR')} &gt; ${HR(hr[2])}` : '') };
     return { w: T(`${fx(lo)} à ${W(hi)}`, `${fx(lo)} to ${W(hi)}`), h: j(pc(lo, hi), HR(hr[i - 1]) && HR(hr[i]) ? T(`FC ${HR(hr[i - 1])} à ${HR(hr[i])}`, `HR ${HR(hr[i - 1])} to ${HR(hr[i])}`) : '') };
   };
   const flags = [];
@@ -1517,13 +1609,13 @@ function zonesPanel(Z) {
       <span class="what"><i class="sw solid"></i>${T(`Golden Zone ${fx(G.wLo)} à ${fxu(G.wHi)}`, `Golden Zone ${fx(G.wLo)} to ${fxu(G.wHi)}`)}</span>
     </div>` : '';
   const open = state.zonesOpen;
-  const unit = isRun() ? '/km' : SP().u;
+  const unit = SP().u;
   return `<section class="panel zones" aria-label="${T('Tes zones d\'entraînement', 'Your training zones')}">
     <h3>${T('Tes 5 zones', 'Your 5 zones')}</h3>
     <button type="button" class="thermo-btn" data-act="zones-toggle" aria-expanded="${open}" aria-label="${T('Afficher le détail des zones', 'Show zone details')}">
       <div class="thermo">${ZONES.map((z, i) => `<div class="zi" style="width:${ZW[i]}%;background:${ZCOL[z.n]}"><span>I${z.n}</span></div>`).join('')}${gzThermo(Z)}</div>
       ${hr.some(v => v != null) ? `<div class="zvals hr">${ZONES.map((z, i) => `<span style="width:${ZW[i]}%">${shortHr(i)}</span>`).join('')}</div>` : ''}
-      <div class="zvals">${ZONES.map((z, i) => `<span style="width:${ZW[i]}%">${short(i)}</span>`).join('')}</div>
+      <div class="zvals${isRun() ? ' tight' : ''}">${ZONES.map((z, i) => `<span style="width:${ZW[i]}%">${short(i)}</span>`).join('')}</div>
       <span class="zunit">${hr.some(v => v != null) ? T('FC en bpm · ', 'HR in bpm · ') : ''}${unit}<span class="zmore">${open ? T('Masquer le détail', 'Hide details') : T('Toucher pour le détail', 'Tap for details')} ${open ? '▲' : '▼'}</span></span>
     </button>
     ${gzLeg}
@@ -1569,7 +1661,7 @@ function goldenPanel(Z) {
   return `<section class="panel golden" aria-label="${T('Ta Golden Zone', 'Your Golden Zone')}">
     <div class="gz-head"><span class="gz-star" aria-hidden="true">★</span><h3>${T('Ta Golden Zone', 'Your Golden Zone')}</h3></div>
     <p class="gz-sub">${T('Juste sous ton 2e seuil (LT2), jamais dessus.', 'Just below your 2nd threshold (LT2), never above.')}</p>
-    <div class="gz-watts">${watts}</div>${isRun() && G.wLo != null ? `<div class="gz-sub" style="margin:2px 0 0">${T('Allure', 'Pace')} ${paceRange(G.wLo, G.wHi)}</div>` : ''}
+    <div class="gz-watts">${watts}</div>${isRun() && G.wLo != null ? `<div class="gz-sub" style="margin:2px 0 0">${isPace() ? T('Vitesse', 'Speed') : T('Allure', 'Pace')} ${altRange(G.wLo, G.wHi)}</div>` : ''}
     <div class="kv" style="margin:10px 0 12px">${cell(`${r(G.lo)}–${r(G.hi)}`, 'mmol/L')}${cell(hr, T('FC (bpm)', 'HR (bpm)'))}${cell(Z.lt2 != null ? fx(Z.lt2) : T('n.d.', 'n/a'), T(`LT2 (${SP().u}), plafond`, `LT2 (${SP().u}), cap`))}</div>
     <div class="kv"><div><b>${wk.n}</b><span>${T(`séance${wk.n > 1 ? 's' : ''} cette semaine`, `session${wk.n > 1 ? 's' : ''} this week`)}</span></div><div><b>${wk.min}</b><span>${T('min en GZ', 'min in GZ')}</span></div><div><b>${wk.high}</b><span>${T('trop haut', 'too high')}</span></div></div>
     <p class="gz-note">${note}</p>
@@ -1647,14 +1739,14 @@ function viewJournal() {
   const lab = (t, k, v) => `${k} ${v != null ? fxu(v) : ''}, ${fdate(t.date)}`;
   const l1 = steps.map(t => { const v = analyzeSteps(t).lt1W; return { act: 'open-steps', id: t.id, label: lab(t, 'LT1', v), x: Date.parse(t.date), y: v }; }).filter(p => p.y != null).sort((a, b) => a.x - b.x);
   const l2 = steps.map(t => { const v = analyzeSteps(t).lt2W; return { act: 'open-steps', id: t.id, label: lab(t, 'LT2', v), x: Date.parse(t.date), y: v }; }).filter(p => p.y != null).sort((a, b) => a.x - b.x);
-  const l3 = steps.map(t => { const v = rampMax(t.data && t.data.ramp); return { act: 'open-steps', id: t.id, label: lab(t, T('Max rampe', 'Ramp max'), v), x: Date.parse(t.date), y: v }; }).filter(p => p.y != null).sort((a, b) => a.x - b.x);
+  const l3 = steps.map(t => { const v = rampMax(t.data && t.data.ramp); return { act: 'open-steps', id: t.id, label: lab(t, bk(T('Max rampe', 'Ramp max'), T('Test max', 'Max test')), v), x: Date.parse(t.date), y: v }; }).filter(p => p.y != null).sort((a, b) => a.x - b.x);
   if (l1.length + l2.length >= 2) {
     const all = [...l1, ...l2, ...l3], xs = all.map(p => p.x), ys = all.map(p => p.y);
     let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x0 === x1) { x0 -= 7 * 864e5; x1 += 7 * 864e5; }
     trend = `<section class="panel" style="margin-top:14px"><h3 class="hand" style="margin:0 0 6px">${T('Tes seuils dans le temps', 'Your thresholds over time')}</h3><p class="tap-hint" style="margin:0 0 4px">${T('Glisse le doigt pour lire les valeurs, touche un point pour ouvrir le test.', 'Slide your finger to read values, tap a dot to open the test.')}</p>
-      ${chartSVG({ timeX: true, xRange: [x0, x1], yRange: [Math.min(...ys) - 10, Math.max(...ys) + 10], xFmt: v => fdateShort(new Date(v).toISOString()), yFmt: v => fx(v), yTitle: SP().u, h: 170, scrub: true,
+      ${chartSVG({ timeX: true, xRange: [x0, x1], yRange: [Math.min(...ys) - bk(10, 1), Math.max(...ys) + bk(10, 1)], xFmt: v => fdateShort(new Date(v).toISOString()), yFmt: v => fx(v), yTitle: SP().u, h: 170, scrub: true,
         series: [{ pts: l1, color: '#13B98A', r: 5.5 }, { pts: l2, color: '#FF2D8E', r: 5.5 }, ...(l3.length ? [{ pts: l3, color: '#FC6719', r: 5.5 }] : [])] })}
-      <div class="legend"><span><i style="background:#13B98A"></i>LT1</span><span><i style="background:#FF2D8E"></i>LT2</span>${l3.length ? `<span><i style="background:#FC6719"></i>${T('Max rampe', 'Ramp max')}</span>` : ''}</div></section>`;
+      <div class="legend"><span><i style="background:#13B98A"></i>LT1</span><span><i style="background:#FF2D8E"></i>LT2</span>${l3.length ? `<span><i style="background:#FC6719"></i>${bk(T('Max rampe', 'Ramp max'), T('Test max', 'Max test'))}</span>` : ''}</div></section>`;
   }
   const items = [...state.sessions.map(s => ({ ...s, _t: 's' })), ...steps.map(t => ({ ...t, _t: 't' }))].sort(byDateDesc);
   const groups = {};
@@ -1693,7 +1785,7 @@ function viewGlobule() {
       <li>${T('Mêmes conditions à chaque test : même heure, même repas, rien d\'intense la veille. Glycogène bas = courbe faussement flatteuse.', 'Same conditions every test: same time, same meal, nothing hard the day before. Low glycogen = a falsely flattering curve.')}</li>
       <li>${T('Échauffement 10 à 15 min très facile. Lactate de repos si tu veux une référence.', 'Warm up 10 to 15 min very easy. Take a resting lactate if you want a baseline.')}</li>
       ${isRun() ? `<li>${T('<b>Course à pied : vise 5 à 6 paliers, pas plus.</b> Le test devient long quand on part trop lentement. Pars à environ 70 % de ta vitesse moyenne sur 10 km (calcul dans « Mon protocole ») : le 2e palier tombe vers ton footing, et LT2 arrive vers le 4e ou 5e. Paliers de 4 min sur tapis à 1 %, +1 km/h, environ 35 min échauffement compris.', '<b>Running: aim for 5 to 6 steps, no more.</b> The test gets long when you start too slow. Start at about 70% of your average 10 km speed (calculator in “My protocol”): step 2 lands near your easy pace, and LT2 comes around step 4 or 5. 4 min steps on a treadmill at 1%, +1 km/h, about 35 min including the warm-up.')}</li>` : ''}
-      <li>${T(`Ton protocole fixe : départ ${fxu(proto().start)}, +${fxu(proto().step)} par palier de ${proto().dur} min, ${bk('cadence stable', 'tapis à 1 % de pente')}. Toujours le même, pour que les courbes se comparent. Réglable dans « Mon protocole », juste en dessous.`, `Your fixed protocol: start at ${fxu(proto().start)}, +${fxu(proto().step)} per ${proto().dur} min step, ${bk('steady cadence', 'treadmill at 1% incline')}. Always the same, so your curves can be compared. You can change it in “My protocol”, just below.`)}</li>
+      <li>${T(`Ton protocole fixe : départ ${fxu(proto().start)}, +${fxStep(proto().step)} par palier de ${proto().dur} min, ${bk('cadence stable', 'tapis à 1 % de pente')}. Toujours le même, pour que les courbes se comparent. Réglable dans « Mon protocole », juste en dessous.`, `Your fixed protocol: start at ${fxu(proto().start)}, +${fxStep(proto().step)} per ${proto().dur} min step, ${bk('steady cadence', 'treadmill at 1% incline')}. Always the same, so your curves can be compared. You can change it in “My protocol”, just below.`)}</li>
       <li>${T('Entre chaque palier, <b>30 s de pause</b> pour prélever le lactate (protocole recommandé par Marius Bakken), puis repars sur le palier suivant. Doigt sec, première goutte essuyée : la sueur contient du lactate.', 'Between steps, take a <b>30 s break</b> to sample lactate (the protocol Marius Bakken recommends), then start the next step. Dry finger, wipe the first drop: sweat contains lactate.')}</li>
       <li>${T('Note FC de fin de palier, lactate et RPE.', 'Log end-of-step HR, lactate and RPE.')} ${bk(T('Les watts sont déjà remplis.', 'Watts are already filled in.'), T('Les vitesses sont déjà remplies.', 'Speeds are already filled in.'))}</li>
       <li>${T('<b>Va jusqu\'à 5 mmol</b>, au moins 2 paliers après le premier saut. Sans ça, pas de LT2 fiable.', '<b>Go up to 5 mmol</b>, at least 2 steps past the first jump. Without that, no reliable LT2.')}</li>
@@ -1705,10 +1797,11 @@ function viewGlobule() {
     ${isRun() ? `<p class="muted" style="font-size:13px">${T('Sources du protocole course : Olympiatoppen (4 à 5 paliers de 5 min, +1 km/h, 30 s de pause), Jamnick et al. 2018 (avec des paliers de 4 min, la méthode Dmax modifiée est la plus proche de l\'état stable du lactate), étude sur la vitesse de départ (70 % de la vitesse de course). Garde toujours la même durée de palier : les seuils changent avec elle.', 'Running protocol sources: Olympiatoppen (4 to 5 steps of 5 min, +1 km/h, 30 s pause), Jamnick et al. 2018 (with 4 min steps, the modified Dmax method lands closest to maximal lactate steady state), a study on start speed (70% of race speed). Always keep the same step length: thresholds shift with it.')}</p>` : ''}
   </details>
   <details class="panel proto" data-key="myproto">
-    <summary><span><span class="t">${T('Mon protocole', 'My protocol')}</span><span class="s">${T(`${fxu(proto().start)}, +${fxu(proto().step)}, ${proto().n} paliers de ${proto().dur} min`, `${fxu(proto().start)}, +${fxu(proto().step)}, ${proto().n} steps of ${proto().dur} min`)}</span></span><span class="plus">+</span></summary>
+    <summary><span><span class="t">${T('Mon protocole', 'My protocol')}</span><span class="s">${T(`${fxu(proto().start)}, +${fxStep(proto().step)}, ${proto().n} paliers de ${proto().dur} min`, `${fxu(proto().start)}, +${fxStep(proto().step)}, ${proto().n} steps of ${proto().dur} min`)}</span></span><span class="plus">+</span></summary>
     <p class="say">${T(`Ton protocole paliers ${SP().label.toLowerCase()}, toujours le même pour comparer tes courbes.`, `Your ${SP().label.toLowerCase()} step protocol, always the same so your curves compare.`)}</p>
-    <div class="grid3"><label class="field"><span>${T(`Départ (${SP().u})`, `Start (${SP().u})`)}</span><input class="inp" id="set-p-start" inputmode="${SP().im}" value="${inVal(proto().start)}"></label>
-    <label class="field"><span>${T(`+ par palier (${SP().u})`, `+ per step (${SP().u})`)}</span><input class="inp" id="set-p-step" inputmode="${SP().im}" value="${inVal(proto().step)}"></label>
+    ${isRun() ? `<div class="field"><span class="muted" style="font-size:13px;font-weight:600">${T('Unité', 'Unit')}</span>${unitSeg()}</div>` : ''}
+    <div class="grid3"><label class="field"><span>${T(`Départ (${SP().u})`, `Start (${SP().u})`)}</span><input class="inp" id="set-p-start" ${spdIn(proto().start)}></label>
+    <label class="field"><span>${T(`+ par palier (${stepU()})`, `+ per step (${stepU()})`)}</span><input class="inp" id="set-p-step" inputmode="${isRun() ? 'decimal' : 'numeric'}" value="${inVal(proto().step)}"></label>
     <label class="field"><span>${T('Paliers max', 'Max steps')}</span><input class="inp" id="set-p-n" inputmode="numeric" value="${proto().n}"></label></div>
     <label class="field"><span>${T('Durée d\'un palier (min)', 'Step length (min)')}</span><input class="inp" id="set-p-dur" inputmode="numeric" value="${proto().dur}"></label>
     ${isRun() ? `<div class="run-calc"><label class="field"><span>${T('Ton dernier 10 km (mm:ss ou h:mm:ss)', 'Your latest 10 km (mm:ss or h:mm:ss)')}</span><input class="inp" id="set-10k" placeholder="${T('ex. 48:30', 'e.g. 48:30')}"></label>
@@ -1722,7 +1815,7 @@ function viewGlobule() {
     <ol>
       <li>${T('Ton lactate a passé 5 mmol et les deux seuils sont trouvés : quitte le test.', 'Your lactate went past 5 mmol and both thresholds are found: quit the test.')}</li>
       <li>${T('Lance la rampe à partir du palier suivant : dans Rouvy, c\'est la séance « Globule rampe 2 min dès … W », à télécharger juste en dessous.', 'Start the ramp from the next step: in Rouvy it\'s the workout “Globule 2 min ramp from … W”, download it just below.')}</li>
-      <li>${T(`Tiens chaque palier de 2 min, +${fxu(proto().step)} à chaque fois, jusqu'à ce que tu lâches.`, `Hold each 2 min step, +${fxu(proto().step)} each time, until you can't.`)}</li>
+      <li>${T(`Tiens chaque palier de 2 min, +${fxStep(proto().step)} à chaque fois, jusqu'à ce que tu lâches.`, `Hold each 2 min step, +${fxStep(proto().step)} each time, until you can't.`)}</li>
       <li>${T('Pas de lactate pendant la rampe : en 2 min, il n\'a pas le temps de se stabiliser, et tes seuils viennent des paliers de 5 min. Un prélèvement facultatif juste après l\'arrêt, par curiosité.', 'No lactate during the ramp: in 2 min it has no time to settle, and your thresholds come from the 5 min steps. One optional sample right after you stop, out of curiosity.')}</li>
       <li>${T('Note le dernier palier tenu en entier et les secondes tenues sur le suivant : je calcule ta puissance max.', 'Note the last full step and the seconds held on the next one: I compute your max power.')}</li>
     </ol>
@@ -1757,6 +1850,7 @@ function settingsSheet(keep) {
       <button type="button" class="btn violet" data-act="save-name">${T('Modifier', 'Change')}</button></div>
     <p class="muted" style="font-size:13px;margin:-6px 0 14px">${T('Pas besoin de ton vrai nom. Ton entraîneur le verra aussi.', 'No need for your real name. Your coach sees it too.')}</p>
     <button class="btn block sport-btn" data-act="edit-sports"><span>${T('Sport', 'Sport')} : ${(state.sports || ['bike']).map(k => SPORTS[k].label).join(T(' et ', ' and '))}</span><span aria-hidden="true">›</span></button>
+    ${(state.sports || ['bike']).includes('run') ? `<div class="field" style="margin:14px 0 0"><span class="muted" style="font-size:13px;font-weight:600">${T('Unité en course à pied', 'Running unit')}</span>${unitSeg()}</div>` : ''}
     <div style="height:14px"></div>
     ${switchRow('Golden Zone', GZ_ON(), 'set-gzon', GZ_ON() ? '0' : '1')}
     <p class="muted" style="font-size:13px;margin:0 0 14px">${!GZ_ON() ? T('Masquée de l\'accueil, des graphiques et des explications. Tes 5 zones restent.', 'Hidden from home, the charts and the guides. Your 5 zones stay.')
@@ -1939,7 +2033,7 @@ async function destroy(table, id, what) {
 /* Test paliers : saisie */
 function stepRow(s, i) {
   return `<div class="step-row"><span class="n">${i + 1}</span>
-    <input class="inp" data-k="w" inputmode="${SP().im}" placeholder="${SP().u}" value="${inVal(s.w)}" aria-label="${T(`${SP().Name} palier ${i + 1}`, `${SP().Name} step ${i + 1}`)}">
+    <input class="inp" data-k="w" ${spdIn(s.w)} placeholder="${SP().u}" aria-label="${T(`${SP().Name} palier ${i + 1}`, `${SP().Name} step ${i + 1}`)}">
     <input class="inp" data-k="hr" inputmode="numeric" placeholder="${T('FC', 'HR')}" value="${inVal(s.hr)}" aria-label="${T(`FC palier ${i + 1}`, `HR step ${i + 1}`)}">
     <input class="inp" data-k="la" inputmode="decimal" placeholder="mmol" value="${inVal(s.la)}" aria-label="${T(`Lactate palier ${i + 1}`, `Lactate step ${i + 1}`)}">
     <input class="inp" data-k="rpe" inputmode="numeric" placeholder="RPE" value="${inVal(s.rpe)}" aria-label="${T(`RPE palier ${i + 1}`, `RPE step ${i + 1}`)}">
@@ -1960,29 +2054,32 @@ function derivedProto() {
 }
 const proto = () => ({ dur: SP().proto.dur, ...(state.protos[state.sport] || derivedProto() || SP().proto) });
 function matchesProto(steps, p) {
-  const eq = (a, b) => Math.abs(a - b) < 1e-6;
+  const eq = (a, b) => Math.abs(a - b) < (isRun() ? 0.06 : 1e-6);
   return steps.length > 0 && eq(steps[0].w, p.start) && steps.every((s, i) => i === 0 || eq(s.w - steps[i - 1].w, p.step));
 }
 function readSteps(root) {
-  return $$('.step-row', root).map(r => ({ w: num($('[data-k="w"]', r).value), hr: num($('[data-k="hr"]', r).value), la: num($('[data-k="la"]', r).value), rpe: num($('[data-k="rpe"]', r).value) }))
+  return $$('.step-row', root).map(r => ({ w: spdOf($('[data-k="w"]', r)), hr: num($('[data-k="hr"]', r).value), la: num($('[data-k="la"]', r).value), rpe: num($('[data-k="rpe"]', r).value) }))
     .filter(s => s.la != null || s.hr != null || s.rpe != null);
 }
 function stepForm(test, focus) {
   const t = test || { date: todayISO(), source: lastSource(), data: { baseline: null, steps: [] }, note: '', lt1_manual: null };
-  const P = proto();
+  const P = { ...proto(), ...(!test && state.draft ? state.draft : {}) };
+  state.draft = null;
   const rows = (t.data.steps && t.data.steps.length) ? t.data.steps : Array.from({ length: P.n }, (_, i) => ({ w: rnd(P.start + i * P.step) }));
   openSheet(test ? T('Modifier le test paliers', 'Edit step test') : T('Nouveau test paliers', 'New step test'), `
     ${focus ? '<div class="tprog" id="tprog" aria-live="polite"></div>' : ''}
     <div class="grid2"><label class="field"><span>${T('Date', 'Date')}</span><input class="inp" type="date" id="f-date" value="${t.date}"></label>
     <label class="field"><span>${T('Lactate de repos', 'Resting lactate')}</span><input class="inp" id="f-base" inputmode="decimal" placeholder="${T('optionnel', 'optional')}" value="${inVal(t.data.baseline)}"></label></div>
     <div class="field"><span class="muted" style="font-size:13px;font-weight:600">${SP().measured}</span>${segHTML('src', t.source)}</div>
-    ${test ? '' : `<p class="proto-line">${T(`Ton protocole : départ <b>${fxu(P.start)}</b>, <b>+${fxu(P.step)}</b>, paliers de ${P.dur} min${bk('', ' (tapis à 1 % de pente)')} avec <b>30 s de pause</b> entre chaque pour prélever le lactate, ${P.n} paliers. Remplis FC, lactate et RPE au fil du test ; les paliers vides ne sont pas enregistrés.`, `Your protocol: start at <b>${fxu(P.start)}</b>, <b>+${fxu(P.step)}</b> per step, ${P.dur} min steps${bk('', ' (treadmill at 1% incline)')} with a <b>30 s break</b> between each to take your lactate, ${P.n} steps. Fill in HR, lactate and RPE as you go; empty steps aren't saved.`)}</p>`}
+    ${test ? '' : `<p class="proto-line">${T(`Ton protocole : départ <b>${fxu(P.start)}</b>, <b>+${fxStep(P.step)}</b>, paliers de ${P.dur} min${bk('', ' (tapis à 1 % de pente)')} avec <b>30 s de pause</b> entre chaque pour prélever le lactate, ${P.n} paliers. Remplis FC, lactate et RPE au fil du test ; les paliers vides ne sont pas enregistrés.`, `Your protocol: start at <b>${fxu(P.start)}</b>, <b>+${fxStep(P.step)}</b> per step, ${P.dur} min steps${bk('', ' (treadmill at 1% incline)')} with a <b>30 s break</b> between each to take your lactate, ${P.n} steps. Fill in HR, lactate and RPE as you go; empty steps aren't saved.`)}</p>`}
     ${test || isRun() ? '' : `<button class="btn block" style="background:#FC6719;color:#fff;margin-bottom:12px" data-act="zwift">${T('Faire ce test sur Zwift (.zwo)', 'Ride this test on Zwift (.zwo)')}</button>`}
+    ${btPanel()}
     <div class="steps-head"><span></span><span>${SP().col}</span><span>${T('FC', 'HR')}</span><span>${T('Lactate', 'Lactate')}</span><span>RPE</span><span></span></div>
     <div id="rows">${rows.map(stepRow).join('')}</div>
     <button class="btn block" type="button" data-act="add-row">${T('+ Ajouter un palier', '+ Add a step')}</button>
+    ${isRun() ? maxFields(t.data && t.data.ramp) : ''}
     <div class="result" id="preview"></div>
-    ${rampFields(t.data && t.data.ramp)}
+    ${isRun() ? '' : rampFields(t.data && t.data.ramp)}
     <label class="field"><span>${T('Note', 'Note')}</span><textarea class="inp" id="f-note" placeholder="${T('Forme du jour, conditions, capteur...', 'How you felt, conditions, sensor...')}">${esc(t.note)}</textarea></label>
     <p class="err" role="alert"></p>
     <button class="btn rose block" data-act="save-steps">${T('Enregistrer le test', 'Save test')}</button>`, root => {
@@ -1992,12 +2089,15 @@ function stepForm(test, focus) {
       $('#preview', root).innerHTML = a.steps.length < 3 ? liveStepChart(a) + '<span class="hand">' + T('Remplis au moins 3 paliers et mes instruments cherchent tes seuils.', "Fill in at least 3 steps and my instruments will hunt for your thresholds.") + '</span>'
         : liveStepChart(a) + `<div class="kv"><div><b>${a.autoW != null ? fx(a.autoW) : '?'}</b><span>${T('LT1 auto', 'LT1 auto')} (${SP().u})</span></div><div><b>${a.lt2Auto != null ? fx(a.lt2Auto) : '?'}</b><span>${T('LT2 auto', 'LT2 auto')} (${SP().u})</span></div><div><b>${fmt(a.maxLa, 1)}</b><span>${T('mmol max', 'mmol max')}</span></div></div>
           <p class="hand" style="margin:8px 0 0">${a.autoW == null ? T('Pas encore de saut de 0,4 mmol. Continue, l\'expérience suit son cours.', 'No 0.4 mmol jump yet. Keep going, the experiment is on track.') : a.lt2Auto == null ? T('Eurêka, LT1 trouvé ! Encore 2 paliers pour LT2.', 'Eureka, LT1 found! 2 more steps for LT2.') : a.lt2Status === 'short' ? T(`Hypothèse : LT2 vers ${fxu(a.lt2Auto)}. Continue jusqu'à 5 mmol pour la confirmer.`, `Hypothesis: LT2 around ${fxu(a.lt2Auto)}. Keep going up to 5 mmol to confirm it.`)
-            : T('Mwahaha, les deux seuils sont dans la boîte ! Tu peux arrêter le test.', 'Mwahaha, both thresholds are in the bag! You can stop the test.') + (isRun() ? '' : `<br><b>${T(`Bonus pour la science ? Quitte le test et lance la rampe dès ${fxu(a.steps[a.steps.length - 1].w + proto().step)}, 2 min par palier, +${fxu(proto().step)}, jusqu'à ce que tu lâches. Pas besoin de piquer : tes seuils sont déjà mesurés.`, `Bonus round, for science? Quit the test and start the ramp from ${fxu(a.steps[a.steps.length - 1].w + proto().step)}, 2 min per step, +${fxu(proto().step)}, until you can't hold it. No need to prick: your thresholds are already measured.`)}</b>`)}</p>`;
+            : T('Mwahaha, les deux seuils sont dans la boîte ! Tu peux arrêter le test.', 'Mwahaha, both thresholds are in the bag! You can stop the test.') + (isRun() ? (maxShown(root) ? '' : `<br><b>${T('Envie de trouver ton max ? Touche « Passer en test max ».', 'Want to find your max? Tap “Switch to max test”.')}</b>`) : `<br><b>${T(`Bonus pour la science ? Quitte le test et lance la rampe dès ${fxu(a.steps[a.steps.length - 1].w + proto().step)}, 2 min par palier, +${fxStep(proto().step)}, jusqu'à ce que tu lâches. Pas besoin de piquer : tes seuils sont déjà mesurés.`, `Bonus round, for science? Quit the test and start the ramp from ${fxu(a.steps[a.steps.length - 1].w + proto().step)}, 2 min per step, +${fxStep(proto().step)}, until you can't hold it. No need to prick: your thresholds are already measured.`)}</b>`)}</p>`;
     };
-    root.addEventListener('input', upd); upd();
-    sheetRefresh = upd;
+    root.dataset.pstep = P.step;
+    const all = () => { upd(); updMax(root); if (focus) testProgress(root); updBT(); };
+    root.addEventListener('input', all); all();
+    root.addEventListener('change', e => { if (e.target.closest('#max-box') && !e.target.matches('[data-k="hr"],[data-k="sec"],[data-k="rpe"]')) { maxFill(root); all(); } });
+    sheetRefresh = all;
     root.dataset.id = test ? test.id : '';
-    updRamp(root);
+    renderBT(); updRamp(root);
     if (focus) {
       root.classList.add('focus-sheet');
       document.body.classList.add('focus');
@@ -2008,10 +2108,12 @@ function stepForm(test, focus) {
 }
 function saveSteps(root) {
   const steps = readSteps(root);
+  if (badSpd(root)) { $('.err', root).textContent = badSpdMsg(); return; }
   const valid = steps.filter(s => s.w != null && s.la != null);
   if (valid.length < 3) { $('.err', root).textContent = T(`Il faut au moins 3 paliers avec ${SP().name} et lactate.`, `You need at least 3 steps with ${SP().name} and lactate.`); return; }
-  const rp = readRamp(root);
-  if (rp && (rp.last == null || (rp.start != null && rp.last < rp.start) || (rp.sec != null && (rp.sec < 0 || rp.sec >= 120)))) { $('.err', root).textContent = T('Rampe : indique le dernier palier tenu (au moins le départ) et 0 à 119 secondes sur le suivant.', 'Ramp: enter the last full step (at least the start) and 0 to 119 seconds on the next one.'); return; }
+  const rp = readRamp(root), maxErr = isRun() ? maxError(root) : '';
+  if (maxErr) { $('.err', root).textContent = maxErr; return; }
+  if (!isRun() && rp && (rp.last == null || (rp.start != null && rp.last < rp.start) || (rp.sec != null && (rp.sec < 0 || rp.sec >= 120)))) { $('.err', root).textContent = T('Rampe : indique le dernier palier tenu (au moins le départ) et 0 à 119 secondes sur le suivant.', 'Ramp: enter the last full step (at least the start) and 0 to 119 seconds on the next one.'); return; }
   if (steps.some(s => s.la != null && (s.la < 0.3 || s.la > 25))) { $('.err', root).textContent = T('Un lactate semble faux (entre 0,3 et 25 mmol attendu). Vérifie la virgule.', 'A lactate value looks wrong (expected between 0.3 and 25 mmol). Check the decimal point.'); return; }
   const id = root.dataset.id || null;
   const old = id ? state.tests.find(t => t.id === id) : null;
@@ -2045,7 +2147,7 @@ function liveStepChart(a) {
   if (a.lt1W != null) vlines.push({ x: a.lt1W, color: '#13B98A', label: 'LT1' });
   if (a.lt2W != null) vlines.push({ x: a.lt2W, color: '#C2006A', label: 'LT2' });
   return `<p class="hand" style="margin:0 0 4px">${T('Ta courbe en direct', 'Your live curve')}</p>` + chartSVG({ xRange: [Math.min(...ws), Math.max(...ws)], yRange: [0, Math.max(4, gzTop() + .5, ...las)], y2Range: hrs.length > 1 ? [Math.min(...hrs) - 5, Math.max(...hrs) + 5] : null,
-    xTitle: SP().name, yTitle: 'mmol/L', y2Title: hrs.length > 1 ? T('FC', 'HR') : '', h: 200, series, vlines, hbands: gzBands() });
+    xFmt: xTick, xTitle: isPace() ? 'min/km' : SP().name, yTitle: 'mmol/L', y2Title: hrs.length > 1 ? T('FC', 'HR') : '', h: 200, series, vlines, hbands: gzBands() });
 }
 function stepDetail(id, keep) {
   const t = state.tests.find(x => x.id === id); if (!t) return;
@@ -2066,7 +2168,7 @@ function stepDetail(id, keep) {
   if (a.manualW != null && a.autoW != null && a.autoW !== a.manualW) vlines.push({ x: a.autoW, color: '#9A88B8', dash: '4 4' });
   if (a.lt2Manual != null && a.lt2Auto != null && a.lt2Auto !== a.lt2Manual) vlines.push({ x: a.lt2Auto, color: '#9A88B8', dash: '4 4' });
   const chart = a.steps.length > 1 ? chartSVG({ xRange: [Math.min(...ws), Math.max(...ws)], yRange: [0, Math.max(4, gzTop() + .5, ...las)], y2Range: hrs.length > 1 ? [Math.min(...hrs) - 5, Math.max(...hrs) + 5] : null,
-    xTitle: SP().name, yTitle: 'mmol/L', y2Title: hrs.length > 1 ? T('FC', 'HR') : '', h: 230, series, vlines, hbands: gzBands(),
+    xFmt: xTick, xTitle: isPace() ? 'min/km' : SP().name, yTitle: 'mmol/L', y2Title: hrs.length > 1 ? T('FC', 'HR') : '', h: 230, series, vlines, hbands: gzBands(),
     extra: state.viewAs ? '' : (sx, sy) => { const xs = a.steps.map(s => sx(s.w)); return a.steps.map((s, i) => { const l = i ? (xs[i - 1] + xs[i]) / 2 : xs[i] - 20, r = i < xs.length - 1 ? (xs[i] + xs[i + 1]) / 2 : xs[i] + 20;
       return `<rect x="${l.toFixed(1)}" y="0" width="${(r - l).toFixed(1)}" height="230" fill="transparent" data-act="set-thr" data-id="${t.id}" data-w="${s.w}" style="cursor:pointer"><title>${T(`Choisir ${fxu(s.w)} comme ${pick.toUpperCase()}`, `Set ${fxu(s.w)} as ${pick.toUpperCase()}`)}</title></rect>`; }).join(''); } }) : '';
   const m1 = {
@@ -2096,7 +2198,7 @@ function stepDetail(id, keep) {
     ${a.manualW != null ? `<button class="btn block" data-act="reset-thr" data-field="lt1_manual" data-id="${t.id}">${T('LT1 automatique', 'Automatic LT1')}</button><div style="height:10px"></div>` : ''}
     ${a.lt2Manual != null ? `<button class="btn block" data-act="reset-thr" data-field="lt2_manual" data-id="${t.id}">${T('LT2 automatique', 'Automatic LT2')}</button><div style="height:10px"></div>` : ''}
     <div class="list" style="box-shadow:none">${a.steps.map((s, i) => `<div class="item" style="cursor:default"><span class="badge" style="background:${s.w === a.lt1W ? 'var(--menthe)' : 'var(--surface-2)'}">${i + 1}</span>
-      <span class="main"><strong>${fxu(s.w)}${isRun() ? ` <small style="font-weight:500">${paceRaw(s.w)} /km</small>` : ''}</strong><span>${s.hr != null ? T('FC ', 'HR ') + fmt(s.hr) : ''}${s.rpe != null ? (s.hr != null ? ', ' : '') + 'RPE ' + fmt(s.rpe) : ''}</span></span><span class="num">${fmt(s.la, 1)} mmol</span></div>`).join('')}</div>
+      <span class="main"><strong>${fxu(s.w)}${isRun() ? ` <small style="font-weight:500">${altU(s.w)}</small>` : ''}</strong><span>${s.hr != null ? T('FC ', 'HR ') + fmt(s.hr) : ''}${s.rpe != null ? (s.hr != null ? ', ' : '') + 'RPE ' + fmt(s.rpe) : ''}</span></span><span class="num">${fmt(s.la, 1)} mmol</span></div>`).join('')}</div>
     ${num(t.data.baseline) != null ? `<p class="muted" style="font-size:14px">${T(`Repos : ${fmt(num(t.data.baseline), 1)} mmol.`, `Resting: ${fmt(num(t.data.baseline), 1)} mmol.`)}</p>` : ''}
     ${t.source ? `<p class="muted" style="font-size:14px">${T(`Mesuré avec : ${SOURCES[t.source]}.`, `Measured with: ${SOURCES[t.source]}.`)}</p>` : ''}
     ${t.note ? `<p style="font-size:15px">${esc(t.note)}</p>` : ''}
@@ -2119,7 +2221,7 @@ function sessionForm(s, kind) {
     <div class="grid2"><label class="field"><span>${T('Date', 'Date')}</span><input class="inp" type="date" id="f-date" value="${x.date}"></label>
     <label class="field"><span>${T('Type', 'Type')}</span><select class="inp" id="f-kind">${(SESSION_KINDS.includes(x.kind) ? SESSION_KINDS : [...SESSION_KINDS, x.kind]).map(k => `<option value="${esc(k)}" ${k === x.kind ? 'selected' : ''}>${esc(kindLabel(k))}</option>`).join('')}</select></label></div>
     <div class="grid3"><label class="field"><span>${T('Durée (min)', 'Duration (min)')}</span><input class="inp" id="f-dur" inputmode="numeric" value="${inVal(x.duration_min)}"></label>
-    <label class="field"><span>${T(`${SP().Name} moy.`, `Avg ${SP().name}`)}</span><input class="inp" id="f-w" inputmode="${SP().im}" value="${inVal(x.watts)}"></label>
+    <label class="field"><span>${T(`${SP().Name} moy.`, `Avg ${SP().name}`)}</span><input class="inp" id="f-w" ${spdIn(num(x.watts))}></label>
     <label class="field"><span>${T('FC moy.', 'Avg HR')}</span><input class="inp" id="f-hr" inputmode="numeric" value="${inVal(x.hr)}"></label></div>
     <label class="field"><span>${T('Lactate (mmol)', 'Lactate (mmol)')}</span><input class="inp" id="f-la" inputmode="decimal" value="${inVal(x.lactate)}"></label>
     <div class="field"><span class="muted" style="font-size:13px;font-weight:600">RPE</span><div class="rpe" role="group" aria-label="${T('RPE de 1 à 10', 'RPE from 1 to 10')}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button type="button" data-val="${n}" aria-pressed="${num(x.rpe) === n}">${n}</button>`).join('')}</div></div>
@@ -2132,7 +2234,7 @@ function sessionForm(s, kind) {
     wireSeg(root);
     root.dataset.id = s ? s.id : '';
     const upd = () => {
-      const w = num($('#f-w', root).value), la = num($('#f-la', root).value), z = zoneOf(w, Z);
+      const w = spdOf($('#f-w', root)), la = num($('#f-la', root).value), z = zoneOf(w, Z);
       let h = '';
       if (z) h = `<div class="result" style="margin-top:0"><span class="zdot" style="display:inline-grid;width:28px;height:28px;font-size:12px;background:${ZCOL[z]};vertical-align:middle;margin-right:8px">I${z}</span><b>${fxu(w)} = I${z}</b>, ${ZONES[z - 1].name.toLowerCase()}`;
       if (z === 1 && la != null && Z.s && Z.s.lt1La != null && la > Z.s.lt1La + 0.3) h += `<br><span class="hand">${T(`Donnée suspecte : lactate au-dessus de ton LT1 (${fmt(Z.s.lt1La, 1)} mmol) pour de l'I1. Fatigue, chaleur, ou zones à revoir ?`, `Suspicious data: lactate above your LT1 (${fmt(Z.s.lt1La, 1)} mmol) for I1. Fatigue, heat, or zones to update?`)}</span>`;
@@ -2147,7 +2249,7 @@ function sessionForm(s, kind) {
         const g = gzStatus({ kind, lactate: la });
         gz = g ? T('Résultat d\'analyse : ce lactate tombe dans ta <b>Golden Zone</b>.', 'Test result: this lactate lands in your <b>Golden Zone</b>.') : la > gzTop() ? T('Mes instruments disent : au-dessus de ta Golden Zone, séance plus dure que du sous-seuil.', 'My instruments say: above your Golden Zone, a harder session than sub-threshold.') : '';
       } else if (band && w != null && G.wLo != null) {
-        gz = w > G.wHi ? T(`${SP().Name} au-dessus de ta Golden Zone (${fx(G.wLo)} à ${fxu(G.wHi)}). Vérifie au lactate, une goutte suffit.`, `${SP().Name} above your Golden Zone (${fx(G.wLo)} to ${fxu(G.wHi)}). Check with lactate, one drop will do.`) : w < G.wLo ? T(`${SP().Name} sous ta Golden Zone.`, `${SP().Name} below your Golden Zone.`) : T(`${SP().Name} dans ta Golden Zone.`, `${SP().Name} in your Golden Zone.`);
+        gz = w > G.wHi ? T(`${bk('Watts', 'Vitesse')} au-dessus de ta Golden Zone (${fx(G.wLo)} à ${fxu(G.wHi)}). Vérifie au lactate, une goutte suffit.`, `${bk('Watts', 'Speed')} above your Golden Zone (${fx(G.wLo)} to ${fxu(G.wHi)}). Check with lactate, one drop will do.`) : w < G.wLo ? T(`${bk('Watts', 'Vitesse')} sous ta Golden Zone.`, `${bk('Watts', 'Speed')} below your Golden Zone.`) : T(`${SP().Name} dans ta Golden Zone.`, `${SP().Name} in your Golden Zone.`);
       }
       $('#preview', root).innerHTML = (z ? h + '</div>' : '') + (gz ? `<div class="result gz-result" style="margin-top:${z ? 0 : 0}px">${gz}</div>` : '');
     };
@@ -2157,11 +2259,12 @@ function sessionForm(s, kind) {
 function saveSession(root) {
   const la = num($('#f-la', root).value);
   if (la != null && (la < 0.3 || la > 25)) { $('.err', root).textContent = T('Lactate entre 0,3 et 25 mmol attendu. Vérifie la virgule.', 'Expected lactate between 0.3 and 25 mmol. Check the decimal point.'); return; }
+  if (badSpd(root)) { $('.err', root).textContent = badSpdMsg(); return; }
   const rpeB = $('.rpe [aria-pressed="true"]', root);
   const int = v => { const n = num(v); return n == null ? null : Math.round(n); };
   persist('sessions', root.dataset.id || null, {
     date: $('#f-date', root).value || todayISO(), kind: $('#f-kind', root).value, duration_min: int($('#f-dur', root).value),
-    watts: rnd(num($('#f-w', root).value)), hr: int($('#f-hr', root).value), lactate: la, rpe: rpeB ? +rpeB.dataset.val : null,
+    watts: rnd(spdOf($('#f-w', root))), hr: int($('#f-hr', root).value), lactate: la, rpe: rpeB ? +rpeB.dataset.val : null,
     source: segVal(root, 'src'), note: $('#f-note', root).value.trim() || null
   }, T('Séance notée au cahier de labo', 'Session logged in the lab notebook'), () => { const g = gzStatus({ kind: $('#f-kind', root).value, lactate: la }); return g ? (g.st === 'in' && la != null ? 'golden' : g.st === 'high' ? 'high' : null) : null; });
 }
@@ -2261,7 +2364,7 @@ async function delTpl(id) {
 function ivRow(r, i, per) {
   const lab = per ? `${Math.floor(i / per) + 1}.${(i % per) + 1}` : i + 1;
   return `<div class="step-row${per && i > 0 && i % per === 0 ? ' set-start' : ''}"><span class="n">${lab}</span>
-    <input class="inp" data-k="w" inputmode="${SP().im}" placeholder="${SP().u}" value="${inVal(r.w)}" aria-label="${T(`${SP().Name} intervalle ${i + 1}`, `${SP().Name} interval ${i + 1}`)}">
+    <input class="inp" data-k="w" ${spdIn(r.w)} placeholder="${SP().u}" aria-label="${T(`${SP().Name} intervalle ${i + 1}`, `${SP().Name} interval ${i + 1}`)}">
     <input class="inp" data-k="hr" inputmode="numeric" placeholder="${T('FC', 'HR')}" value="${inVal(r.hr)}" aria-label="${T(`FC intervalle ${i + 1}`, `HR interval ${i + 1}`)}">
     <input class="inp" data-k="la" inputmode="decimal" placeholder="mmol" value="${inVal(r.la)}" aria-label="${T(`Lactate intervalle ${i + 1}`, `Lactate interval ${i + 1}`)}">
     <input class="inp" data-k="rpe" inputmode="numeric" placeholder="RPE" value="${inVal(r.rpe)}" aria-label="${T(`RPE intervalle ${i + 1}`, `RPE interval ${i + 1}`)}">
@@ -2269,7 +2372,7 @@ function ivRow(r, i, per) {
 }
 const ivFilled = r => !!r && (r.w != null || r.hr != null || r.la != null || r.rpe != null);
 function readRows(root) {
-  return $$('.step-row', root).map(r => ({ w: num($('[data-k="w"]', r).value), hr: num($('[data-k="hr"]', r).value), la: num($('[data-k="la"]', r).value), rpe: num($('[data-k="rpe"]', r).value) }));
+  return $$('.step-row', root).map(r => ({ w: spdOf($('[data-k="w"]', r)), hr: num($('[data-k="hr"]', r).value), la: num($('[data-k="la"]', r).value), rpe: num($('[data-k="rpe"]', r).value) }));
 }
 const readIntervals = root => readRows(root).filter(ivFilled);
 function sessionChart(all, isGZ) {
@@ -2279,7 +2382,7 @@ function sessionChart(all, isGZ) {
   const ws = wt.map(r => r.w);
   const chart = chartSVG({
     xRange: n > 1 ? [1, n] : [0.5, 1.5], yRange: [0, Math.max(4, gzTop() + .5, ...la.map(r => r.la))],
-    y2Range: ws.length ? [Math.min(...ws) - 15, Math.max(...ws) + 15] : null,
+    y2Range: ws.length ? [Math.min(...ws) - bk(15, 1), Math.max(...ws) + bk(15, 1)] : null, y2Fmt: xTick,
     xFmt: v => Number.isInteger(v) ? String(v) : '', yTitle: 'mmol/L', y2Title: ws.length ? SP().u : '', xTitle: T('intervalle', 'interval'), h: 210,
     hbands: isGZ ? gzBands() : [],
     series: [
@@ -2303,6 +2406,7 @@ function intervalForm(tpl, s) {
     <div class="grid2"><label class="field"><span>Date</span><input class="inp" type="date" id="f-date" value="${x.date}"></label>
     <label class="field"><span>${T('Durée totale (min)', 'Total time (min)')}</span><input class="inp" id="f-dur" inputmode="numeric" value="${inVal(x.duration_min)}"></label></div>
     <p class="proto-line">${esc(tplLine(TP))}.${target} ${T(`Remplis au fil de la séance : ${SP().name}, FC, lactate quand tu piques, RPE. Les intervalles vides ne sont pas enregistrés.`, `Fill it in as you go: ${SP().name}, HR, lactate when you prick, RPE. Empty intervals aren't saved.`)}</p>
+    ${btPanel()}
     <div id="preview"></div>
     <div class="steps-head"><span></span><span>${SP().col}</span><span>${T('FC', 'HR')}</span><span>Lactate</span><span>RPE</span><span></span></div>
     <div id="rows">${rows.map((r, i) => ivRow(r, i, per)).join('')}</div>
@@ -2314,6 +2418,7 @@ function intervalForm(tpl, s) {
     ${s ? `<div style="height:10px"></div><button class="btn danger block" data-act="del-session" data-id="${s.id}">${T('Supprimer', 'Delete')}</button>` : ''}`, root => {
     wireSeg(root);
     root.dataset.id = s ? s.id : '';
+    renderBT();
     root.dataset.tpl = JSON.stringify({ name: TP.name, sets: setsOf(TP), reps: TP.reps, work: TP.work, rest: TP.rest, setRest: num(TP.setRest) || 0, target: TP.target });
     const upd = () => {
       const iv = readIntervals(root), las = iv.map(r => r.la).filter(v => v != null);
@@ -2327,7 +2432,7 @@ function intervalForm(tpl, s) {
           : T('<b>Tous tes prélèvements sont dans ta Golden Zone.</b> Eurêka, protocole parfait !', '<b>All your samples are in your Golden Zone.</b> Eureka, flawless protocol!');
       }
       if (las.length > 1) { const d = las[las.length - 1] - las[0]; msg += `${msg ? '<br>' : ''}${T(`Du 1er au dernier prélèvement : ${d >= 0 ? '+' : ''}${r1(d)} mmol.`, `From first to last sample: ${d >= 0 ? '+' : ''}${r1(d)} mmol.`)}`; }
-      $('#preview', root).innerHTML = sessionChart(readRows(root).slice(0, readRows(root).map(ivFilled).lastIndexOf(true) + 1), isGZ) + `<div class="result"><div class="kv"><div><b>${fx(avgOf(iv, 'w', SP().d))}</b><span>${T(`${SP().name} moy.`, `avg ${SP().name}`)}</span></div><div><b>${fmt(avgOf(iv, 'hr'))}</b><span>${T('FC moy.', 'avg HR')}</span></div><div><b>${mx != null ? r1(mx) : T('n.d.', 'n/a')}</b><span>${T('lactate max', 'max lactate')}</span></div></div></div>`
+      $('#preview', root).innerHTML = sessionChart(readRows(root).slice(0, readRows(root).map(ivFilled).lastIndexOf(true) + 1), isGZ) + `<div class="result"><div class="kv"><div><b>${fx(avgOf(iv, 'w', spD()))}</b><span>${T(`${SP().name} moy.`, `avg ${SP().name}`)}</span></div><div><b>${fmt(avgOf(iv, 'hr'))}</b><span>${T('FC moy.', 'avg HR')}</span></div><div><b>${mx != null ? r1(mx) : T('n.d.', 'n/a')}</b><span>${T('lactate max', 'max lactate')}</span></div></div></div>`
         + (msg ? `<div class="result gz-result" style="margin-top:0">${msg}</div>` : '');
     };
     root.addEventListener('input', upd); upd();
@@ -2336,20 +2441,21 @@ function intervalForm(tpl, s) {
 }
 function addIv(root) {
   const rows = $('#rows', root), n = $$('.step-row', rows).length;
-  const lastW = $$('.step-row [data-k="w"]', rows).map(i => num(i.value)).filter(v => v != null).pop();
+  const lastW = $$('.step-row [data-k="w"]', rows).map(spdOf).filter(v => v != null).pop();
   const TP = root.dataset.tpl ? JSON.parse(root.dataset.tpl) : null;
   rows.insertAdjacentHTML('beforeend', ivRow({ w: lastW }, n, TP && setsOf(TP) > 1 ? TP.reps : 0));
   $('.step-row:last-child [data-k="w"]', rows).focus();
 }
 function saveIntervals(root) {
   const iv = readIntervals(root);
+  if (badSpd(root)) { $('.err', root).textContent = badSpdMsg(); return; }
   if (!iv.length) { $('.err', root).textContent = T('Remplis au moins un intervalle.', 'Fill in at least one interval.'); return; }
   if (iv.some(r => r.la != null && (r.la < 0.3 || r.la > 25))) { $('.err', root).textContent = T('Un lactate semble faux (entre 0,3 et 25 mmol attendu). Vérifie la virgule.', 'A lactate value looks off (expected between 0.3 and 25 mmol). Check the decimal point.'); return; }
   const TP = JSON.parse(root.dataset.tpl), las = iv.map(r => r.la).filter(v => v != null), rpes = iv.map(r => r.rpe).filter(v => v != null);
   const la = las.length ? Math.max(...las) : null, dur = num($('#f-dur', root).value);
   persist('sessions', root.dataset.id || null, {
     date: $('#f-date', root).value || todayISO(), kind: TP.target, duration_min: dur == null ? null : Math.round(dur),
-    watts: avgOf(iv, 'w', SP().d), hr: avgOf(iv, 'hr'), lactate: la, rpe: rpes.length ? Math.max(...rpes) : null,
+    watts: avgOf(iv, 'w', spD()), hr: avgOf(iv, 'hr'), lactate: la, rpe: rpes.length ? Math.max(...rpes) : null,
     source: segVal(root, 'src'), note: $('#f-note', root).value.trim() || null, intervals: (all => all.slice(0, all.map(ivFilled).lastIndexOf(true) + 1))(readRows(root)), template: TP
   }, T('Séance notée au cahier de labo', 'Session logged in the lab notebook'), () => { const g = gzStatus({ kind: TP.target, lactate: la }); return g ? (g.st === 'in' && la != null ? 'golden' : g.st === 'high' ? 'high' : null) : null; },
   saved => { const ss = state.sessions.find(x => x.id === saved.id); if (ss) intervalForm(null, ss); });
@@ -2360,10 +2466,12 @@ function exportCSV() {
   const cols = ['type', 'sport', 'date', 'source', 'palier', 'intensite', 'unite', 'fc', 'lactate_mmol', 'rpe', 'lt1_auto_w', 'lt1_manuel_w', 'lt2_auto_w', 'lt2_manuel_w', 'duree_min', 'type_seance', 'golden_zone', 'note'];
   const rows = [];
   const r = o => cols.map(c => o[c] ?? '');
-  const sp = o => ({ sport: sportOf(o) === 'run' ? 'course' : 'velo', unite: SP(sportOf(o)).u });
+  const sp = o => ({ sport: sportOf(o) === 'run' ? 'course' : 'velo', unite: sportOf(o) === 'run' ? 'km/h' : 'W' });
   [...state.allTests].filter(t => t.kind === 'steps').sort(byDateDesc).forEach(t => {
     const a = analyzeSteps(t);
     a.steps.forEach((s, i) => rows.push(r({ type: 'test_paliers', ...sp(t), date: t.date, source: t.source, palier: i + 1, intensite: s.w, fc: s.hr, lactate_mmol: s.la, rpe: s.rpe, lt1_auto_w: a.autoW, lt1_manuel_w: a.manualW, lt2_auto_w: a.lt2Auto, lt2_manuel_w: a.lt2Manual, note: i === 0 ? t.note : '' })));
+    const mx = t.data && t.data.ramp;
+    if (mx && Array.isArray(mx.rows)) mx.rows.forEach((m, i) => rows.push(r({ type: 'test_max', ...sp(t), date: t.date, source: t.source, palier: i + 1, intensite: m.w, fc: m.hr, rpe: m.rpe, lactate_mmol: i === mx.rows.length - 1 ? mx.la : null, duree_min: +((m.sec != null ? m.sec : mx.dur) / 60).toFixed(2) })));
   });
   [...state.allSessions].sort(byDateDesc).forEach(s => rows.push(r({ type: 'seance', ...sp(s), date: s.date, source: s.source, intensite: s.watts, fc: s.hr, lactate_mmol: s.lactate, rpe: s.rpe, duree_min: s.duration_min, type_seance: s.kind, golden_zone: (g => g ? (g.st === 'in' ? 'dedans' : g.st === 'high' ? 'trop_haut' : 'trop_bas') : '')(gzStatus(s)), note: s.note })));
   const q = v => { const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -2390,7 +2498,7 @@ function rouvyPanel() {
     <p class="hand" style="margin:0 0 6px">${T('Séances pour Rouvy', 'Workouts for Rouvy')}</p>
     <p class="muted" style="font-size:13px;margin:0 0 8px">${T('Un fichier .erg en watts exacts (ou .zwo) à importer dans Rouvy : ton home trainer en mode ERG tient les watts tout seul.', 'An .erg file in exact watts (or .zwo) to import into Rouvy: your trainer in ERG mode holds the watts for you.')}</p>
     <div class="list">
-      <button class="item" data-act="rouvy" data-id="steps"><span class="badge" style="background:var(--violet);color:#fff">5'</span><span class="main"><strong>${T('Test paliers', 'Step test')}</strong><span>${esc(T(`Départ ${fxu(proto().start)}, +${fxu(proto().step)}, ${proto().n} paliers`, `Start ${fxu(proto().start)}, +${fxu(proto().step)}, ${proto().n} steps`))}</span></span><span class="num">.erg</span></button>
+      <button class="item" data-act="rouvy" data-id="steps"><span class="badge" style="background:var(--violet);color:#fff">5'</span><span class="main"><strong>${T('Test paliers', 'Step test')}</strong><span>${esc(T(`Départ ${fxu(proto().start)}, +${fxStep(proto().step)}, ${proto().n} paliers`, `Start ${fxu(proto().start)}, +${fxStep(proto().step)}, ${proto().n} steps`))}</span></span><span class="num">.erg</span></button>
       ${templates().map(t => `<button class="item" data-act="rouvy" data-id="${esc(t.id)}"><span class="badge" style="background:${t.target === 'Golden Zone' ? GZ_COLOR : 'var(--z2)'}">${tplBadge(t)}</span><span class="main"><strong>${esc(tplLabel(t.name))}</strong><span>${esc(tplLine(t))}</span></span><span class="num">.erg</span></button>`).join('')}
     </div>`;
 }
@@ -2593,10 +2701,11 @@ async function rampAll() {
 // Puissance max de la rampe : dernier palier tenu + la part tenue du suivant
 function rampMax(r) {
   if (!r || num(r.last) == null) return null;
-  const st = num(r.step) || proto().step, sec = Math.max(0, Math.min(RAMP_S, num(r.sec) || 0));
-  return rnd(num(r.last) + st * sec / RAMP_S);
+  const st = num(r.step) || proto().step, dur = num(r.dur) || RAMP_S, sec = Math.max(0, Math.min(dur, num(r.sec) || 0));
+  return rnd(num(r.last) + st * sec / dur);
 }
 function readRamp(root) {
+  if (isRun()) return readMax(root);
   const v = id => num($(id, root) ? $(id, root).value : null);
   const r = { start: v('#rp-start'), last: v('#rp-last'), sec: v('#rp-sec'), hr: v('#rp-hr'), la: v('#rp-la'), step: proto().step };
   return [r.start, r.last, r.sec, r.hr, r.la].some(x => x != null) ? r : null;
@@ -2621,10 +2730,224 @@ function updRamp(root) {
 document.addEventListener('input', e => { const b = e.target.closest && e.target.closest('.ramp-box'); if (b) updRamp(b); });
 function rampLine(r) {
   const m = rampMax(r); if (m == null) return '';
+  if (isRun()) return maxLine(r, m);
   const bits = [r.start != null ? T(`dès ${fxu(num(r.start))}`, `from ${fxu(num(r.start))}`) : '', T(`dernier palier ${fxu(num(r.last))}`, `last step ${fxu(num(r.last))}`) + (num(r.sec) ? ` + ${fmt(num(r.sec))} s` : ''),
     num(r.hr) != null ? T(`FC ${fmt(num(r.hr))}`, `HR ${fmt(num(r.hr))}`) : '', num(r.la) != null ? `${fmt(num(r.la), 1)} mmol` : ''].filter(Boolean).join(', ');
   return `<div class="result ramp-result" style="margin-top:0">⚡ ${T(`<b>Rampe 2 min : ${fxu(m)} max</b>`, `<b>2 min ramp: ${fxu(m)} max</b>`)} (${bits}).</div>`;
 }
+
+/* ---------- Test max en course : après les paliers lactate, paliers courts jusqu'à l'arrêt ---------- */
+// Enregistré avec le test (data.ramp). Vitesse max = dernier palier tenu en entier + la part tenue du suivant.
+// Ces paliers n'entrent jamais dans le calcul de LT1 et LT2 : trop courts pour que le lactate se stabilise.
+const MAX_DUR = 60, MAX_STEP = 0.5, MAX_N = 6;
+const maxShown = root => { const b = $('#max-box', root); return !!b && !b.hidden; };
+const maxFilled = m => m.hr != null || m.sec != null || m.rpe != null;
+const maxDur = root => num($('#mx-dur', root).value) || MAX_DUR;
+const maxStep = root => { const v = num($('#mx-step', root).value); return v >= 0.1 && v <= 3 ? v : MAX_STEP; };
+function maxRow(m, i) {
+  return `<div class="max-row"><span class="n">${i + 1}</span>
+    <input class="inp" data-k="w" ${spdIn(m.w)} placeholder="${SP().u}" aria-label="${T(`${SP().Name} palier max ${i + 1}`, `${SP().Name} max step ${i + 1}`)}">
+    <input class="inp" data-k="hr" inputmode="numeric" placeholder="${T('FC', 'HR')}" value="${inVal(m.hr)}" aria-label="${T(`FC palier max ${i + 1}`, `HR max step ${i + 1}`)}">
+    <input class="inp" data-k="sec" inputmode="numeric" placeholder="s" value="${inVal(m.sec)}" aria-label="${T(`Secondes tenues palier max ${i + 1}`, `Seconds held max step ${i + 1}`)}">
+    <input class="inp" data-k="rpe" inputmode="numeric" placeholder="RPE" value="${inVal(m.rpe)}" aria-label="${T(`RPE palier max ${i + 1}`, `RPE max step ${i + 1}`)}">
+    <button class="del" type="button" data-act="max-del" aria-label="${T(`Supprimer le palier max ${i + 1}`, `Delete max step ${i + 1}`)}">×</button></div>`;
+}
+function maxRows(root) {
+  return $$('.max-row', root).map(r => ({ w: spdOf($('[data-k="w"]', r)), hr: num($('[data-k="hr"]', r).value), sec: num($('[data-k="sec"]', r).value), rpe: num($('[data-k="rpe"]', r).value) }));
+}
+// Anciens tests en course saisis avec la rampe 2 min : on recrée les lignes
+function maxFromRamp(r) {
+  if (Array.isArray(r.rows)) return r.rows;
+  const st = num(r.step) || proto().step, last = num(r.last), out = [];
+  if (last == null) return out;
+  for (let w = num(r.start) ?? last; w <= last + 1e-6 && out.length < 25; w += st) out.push({ w: rnd(w), sec: num(r.dur) || RAMP_S });
+  if (num(r.sec)) out.push({ w: rnd(last + st), sec: num(r.sec) });
+  if (out.length) out[out.length - 1].hr = num(r.hr);
+  return out;
+}
+function maxFields(r) {
+  const on = !!r && num(r.last) != null, rows = on ? maxFromRamp(r) : [], dur = (on && (num(r.dur) || RAMP_S)) || MAX_DUR;
+  return `<button class="btn violet block" type="button" id="max-on" data-act="max-on" style="margin-top:10px"${on ? ' hidden' : ''}>⚡ ${T('Passer en test max', 'Switch to max test')}</button>
+    <section class="ramp-box max-box" id="max-box"${on ? '' : ' hidden'}>
+      <h4>⚡ ${T('Test max', 'Max test')}</h4>
+      <p class="muted" style="font-size:13px;margin:0 0 8px">${T('Paliers plus courts, sans pause ni prélèvement, jusqu\'à ce que tu lâches. Note FC ou RPE sur chaque palier ; sur le dernier, écris les secondes tenues si tu ne l\'as pas fini.', 'Shorter steps, no break and no sample, until you have to stop. Log HR or RPE on each step; on the last one, enter the seconds held if you did not finish it.')}</p>
+      <div class="grid2"><label class="field"><span>${T('Durée d\'un palier', 'Step length')}</span><select class="inp" id="mx-dur">${[...new Set([30, 60, 90, 120, dur])].sort((a, b) => a - b).map(d => `<option value="${d}"${d === dur ? ' selected' : ''}>${d < 60 ? `${d} s` : d % 60 ? `${Math.floor(d / 60)} min ${d % 60}` : `${d / 60} min`}</option>`).join('')}</select></label>
+      <label class="field"><span>${T('+ par palier (km/h)', '+ per step (km/h)')}</span><input class="inp" id="mx-step" inputmode="decimal" value="${inVal((on && (num(r.inc) || num(r.step))) || MAX_STEP)}"></label></div>
+      <div class="steps-head"><span></span><span>${SP().col}</span><span>${T('FC', 'HR')}</span><span>${T('Tenu (s)', 'Held (s)')}</span><span>RPE</span><span></span></div>
+      <div id="max-rows">${rows.map(maxRow).join('')}</div>
+      <button class="btn block" type="button" data-act="max-add">${T('+ Ajouter un palier max', '+ Add a max step')}</button>
+      <label class="field" style="margin-top:10px"><span>${T('Lactate à la fin', 'Lactate at the end')}</span><input class="inp" id="mx-la" inputmode="decimal" placeholder="${T('optionnel', 'optional')}" value="${inVal(on ? r.la : null)}"></label>
+      <p class="hand" id="mx-out" aria-live="polite" style="margin:0 0 8px"></p>
+      <button class="btn ghost block" type="button" data-act="max-off">${T('Revenir aux paliers lactate', 'Back to lactate steps')}</button>
+    </section>`;
+}
+// Dernier palier lactate réellement couru : le test max repart juste au-dessus
+function maxBase(root) { const ws = readSteps(root).map(x => x.w).filter(w => w != null); return ws.length ? Math.max(...ws) : null; }
+const hideEmptySteps = (root, hide) => $$('.step-row', root).forEach(r => { r.hidden = hide && ['hr', 'la', 'rpe'].every(k => !$(`[data-k="${k}"]`, r).value.trim()); });
+function maxOn(root) {
+  $('#max-box', root).hidden = false; $('#max-on', root).hidden = true;
+  $('[data-act="add-row"]', root).hidden = true;
+  hideEmptySteps(root, true);
+  if (!$$('.max-row', root).length) {
+    const st = maxStep(root), base = maxBase(root), w0 = base != null ? base + st : proto().start;
+    $('#max-rows', root).innerHTML = Array.from({ length: MAX_N }, (_, i) => maxRow({ w: rnd(w0 + i * st) }, i)).join('');
+  }
+  if (sheetRefresh) sheetRefresh();
+  $('#max-box', root).scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' });
+}
+function maxOff(root) {
+  if (maxRows(root).some(maxFilled) && !confirm(T('Effacer les paliers du test max ?', 'Clear the max test steps?'))) return;
+  $('#max-rows', root).innerHTML = ''; $('#mx-la', root).value = '';
+  $('#max-box', root).hidden = true; $('#max-on', root).hidden = false;
+  $('[data-act="add-row"]', root).hidden = false;
+  hideEmptySteps(root, false);
+  if (sheetRefresh) sheetRefresh();
+}
+function maxAdd(root) {
+  const last = maxRows(root).filter(m => m.w != null).pop(), n = $$('.max-row', root).length, base = maxBase(root);
+  $('#max-rows', root).insertAdjacentHTML('beforeend', maxRow({ w: rnd(last ? last.w + maxStep(root) : base != null ? base + maxStep(root) : proto().start) }, n));
+  if (sheetRefresh) sheetRefresh();
+}
+// Durée, incrément ou vitesse modifiés : les paliers pas encore courus suivent
+function maxFill(root) {
+  const els = $$('.max-row', root), rows = maxRows(root), done = rows.map(maxFilled).lastIndexOf(true), st = maxStep(root);
+  els.forEach((r, i) => {
+    $('.n', r).textContent = i + 1;
+    if (i > Math.max(0, done) && rows[i - 1].w != null) { rows[i].w = rnd(rows[i - 1].w + st); setSpd($('[data-k="w"]', r), rows[i].w); }
+  });
+}
+function readMax(root) {
+  if (!maxShown(root)) return null;
+  const all = maxRows(root), rows = all.slice(0, all.map(maxFilled).lastIndexOf(true) + 1);
+  if (!rows.length) return null;
+  const dur = maxDur(root), inc = maxStep(root), end = rows[rows.length - 1], part = end.sec != null && end.sec < dur;
+  const last = !part ? end.w : rows.length > 1 ? rows[rows.length - 2].w : maxBase(root);
+  const hrs = rows.map(m => m.hr).filter(v => v != null);
+  return { start: rows[0].w, last, sec: part ? end.sec : null, step: part && last != null && end.w != null ? rnd(end.w - last) : inc, inc, dur, hr: hrs.length ? Math.max(...hrs) : null, la: num($('#mx-la', root).value), rows };
+}
+function maxError(root) {
+  const r = readMax(root);
+  if (!r) return maxShown(root) && $('#mx-la', root).value.trim() ? T('Test max : note au moins un palier.', 'Max test: log at least one step.') : '';
+  if (r.rows.some(m => m.w == null)) return T(`Test max : il manque une ${SP().name}.`, `Max test: a ${SP().name} is missing.`);
+  if (r.rows.some(m => m.sec != null && (m.sec < 0 || m.sec > r.dur))) return T(`Test max : les secondes tenues vont de 0 à ${r.dur}.`, `Max test: seconds held go from 0 to ${r.dur}.`);
+  if (r.rows.slice(0, -1).some(m => m.sec != null && m.sec < r.dur)) return T('Test max : seul le dernier palier peut être incomplet.', 'Max test: only the last step can be incomplete.');
+  if (r.last == null || r.rows.some((m, i) => i && m.w <= r.rows[i - 1].w) || r.step <= 0) return T('Test max : chaque palier doit être plus rapide que le précédent.', 'Max test: each step must be faster than the one before.');
+  if (r.la != null && (r.la < 0.3 || r.la > 25)) return T('Test max : lactate entre 0,3 et 25 mmol attendu.', 'Max test: expected lactate between 0.3 and 25 mmol.');
+  return '';
+}
+function updMax(root) {
+  const el = $('#mx-out', root); if (!el || !maxShown(root)) return;
+  const dur = maxDur(root); $$('.max-row [data-k="sec"]', root).forEach(i => { i.placeholder = dur; });
+  const m = maxError(root) ? null : rampMax(readMax(root));
+  el.textContent = m != null ? T(`Ton max : ${fxu(m)} (${altU(m)})`, `Your max: ${fxu(m)} (${altU(m)})`) : T('Remplis tes paliers, je calcule ton max.', 'Fill in your steps and I work out your max.');
+}
+function maxLine(r, m) {
+  const rows = maxFromRamp(r), dur = num(r.dur) || RAMP_S;
+  return `<div class="result ramp-result" style="margin-top:0">⚡ <b>${T('Test max', 'Max test')} : ${fxu(m)}</b> (${altU(m)})${num(r.la) != null ? `, ${fmt(num(r.la), 1)} mmol` : ''}
+    <div class="max-list">${rows.map(x => `<span>${fxu(x.w)}</span><span>${x.hr != null ? T('FC ', 'HR ') + fmt(x.hr) : ''}</span><span>${fmt(x.sec != null ? x.sec : dur)} s</span><span>${x.rpe != null ? 'RPE ' + fmt(x.rpe) : ''}</span>`).join('')}</div></div>`;
+}
+
+/* ---------- Bluetooth : ceinture cardio et tapis connecté (Web Bluetooth) ---------- */
+// Lecture seule : Globule n'envoie aucun ordre au tapis. Les mesures restent sur l'appareil tant que le test n'est pas enregistré.
+const BT_SRV = { hr: 0x180D, ftms: 0x1826, rsc: 0x1814 }, BT_CHR = { hr: 0x2A37, treadmill: 0x2ACD, rsc: 0x2A53 };
+const BT = { hr: { dev: null, st: 'off', buf: [] }, tm: { dev: null, st: 'off', buf: [] } };
+const btOk = () => !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
+const btName = k => (k === 'hr' ? T('Capteur FC', 'HR sensor') : T('Tapis', 'Treadmill'));
+// Format Bluetooth standard : bit 0 = FC sur 16 bits
+const parseHr = d => ((d.getUint8(0) & 1) ? d.getUint16(1, true) : d.getUint8(1));
+// Tapis FTMS : si le bit 0 vaut 0, la vitesse instantanée suit les 2 octets de drapeaux, en 0,01 km/h
+const parseTm = d => ((d.getUint16(0, true) & 1) ? null : d.getUint16(2, true) / 100);
+// Capteur de foulée (RSC) : vitesse en 1/256 m/s
+const parseRsc = d => d.getUint16(1, true) / 256 * 3.6;
+function btPush(k, v) {
+  if (v == null || !(v > 0 || k === 'tm')) return;
+  const now = Date.now(), b = BT[k]; b.buf.push({ t: now, v }); b.buf = b.buf.filter(x => now - x.t <= 10000); updBT();
+}
+// Moyenne des 5 dernières secondes ; rien si le capteur ne parle plus
+function btVal(k) {
+  const now = Date.now(), v = BT[k].st === 'on' ? BT[k].buf.filter(x => now - x.t <= 5000).map(x => x.v) : [];
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+async function btListen(k) {
+  const b = BT[k], dev = b.dev, g = await dev.gatt.connect();
+  let ch, parse;
+  if (k === 'hr') { ch = await (await g.getPrimaryService(BT_SRV.hr)).getCharacteristic(BT_CHR.hr); parse = parseHr; }
+  else {
+    try { ch = await (await g.getPrimaryService(BT_SRV.ftms)).getCharacteristic(BT_CHR.treadmill); parse = parseTm; }
+    catch (e) { ch = await (await g.getPrimaryService(BT_SRV.rsc)).getCharacteristic(BT_CHR.rsc); parse = parseRsc; }
+  }
+  ch.addEventListener('characteristicvaluechanged', e => { if (b.dev === dev) btPush(k, parse(e.target.value)); });
+  await ch.startNotifications();
+  if (b.dev !== dev) { dev.gatt.disconnect(); return; } // déconnecté entre-temps
+  b.st = 'on'; renderBT();
+}
+async function btConnect(k) {
+  if (!btOk() || !BT[k] || BT[k].st !== 'off') return;
+  const b = BT[k];
+  let dev;
+  try {
+    dev = await navigator.bluetooth.requestDevice(k === 'hr' ? { filters: [{ services: [BT_SRV.hr] }] } : { filters: [{ services: [BT_SRV.ftms] }, { services: [BT_SRV.rsc] }] });
+  } catch (e) { if (e.name !== 'NotFoundError') toast(T('Bluetooth indisponible : ', 'Bluetooth unavailable: ') + (e.message || '')); return; }
+  b.dev = dev; b.st = 'wait'; b.buf = []; renderBT();
+  if (!dev.globuleWired) { dev.globuleWired = true; dev.addEventListener('gattserverdisconnected', () => { if (b.dev === dev && b.st === 'on') btRetry(k, dev); }); }
+  try { await btListen(k); if (b.dev === dev) toast(T(`${btName(k)} connecté`, `${btName(k)} connected`), true); }
+  catch (e) { if (b.dev === dev) { btDrop(k); toast(T(`${btName(k)} : connexion impossible. Vérifie qu'il est allumé et qu'aucune autre app ne l'utilise.`, `${btName(k)}: could not connect. Check that it is on and that no other app is using it.`)); } }
+}
+async function btRetry(k, dev) {
+  const b = BT[k]; b.st = 'wait'; b.buf = []; renderBT();
+  for (let i = 0; i < 5 && b.dev === dev; i++) {
+    await new Promise(r => setTimeout(r, 1000 * (i + 1)));
+    if (b.dev !== dev) return;
+    try { await btListen(k); return; } catch (e) { /* on réessaie */ }
+  }
+  if (b.dev === dev) { btDrop(k); toast(T(`${btName(k)} déconnecté`, `${btName(k)} disconnected`)); }
+}
+function btDrop(k) {
+  const b = BT[k], dev = b.dev; b.dev = null; b.st = 'off'; b.buf = [];
+  try { if (dev && dev.gatt.connected) dev.gatt.disconnect(); } catch (e) { /* déjà coupé */ }
+  renderBT();
+}
+const btPanel = () => '<div class="bt" id="bt"></div>';
+function renderBT() {
+  const el = $('.sheet:not(.leaving) #bt'); if (!el) return;
+  if (!btOk()) {
+    el.innerHTML = `<details><summary>${T('Capteurs Bluetooth', 'Bluetooth sensors')}</summary><p>${/iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1)
+      ? T('Sur iPhone et iPad, Safari et Chrome bloquent le Bluetooth des sites web. Ouvre Globule dans l\'app Bluefy, ou utilise Chrome sur ordinateur ou Android.', 'On iPhone and iPad, Safari and Chrome block Bluetooth for websites. Open Globule in the Bluefy app, or use Chrome on a computer or Android.')
+      : T('Ce navigateur ne gère pas le Bluetooth. Ouvre Globule dans Chrome ou Edge, sur ordinateur ou Android.', 'This browser does not support Bluetooth. Open Globule in Chrome or Edge, on a computer or Android.')}</p></details>`;
+    return;
+  }
+  el.innerHTML = `<div class="bt-devs">${(isRun() ? ['hr', 'tm'] : ['hr']).map(k => BT[k].st === 'off'
+    ? `<button type="button" class="btn" data-act="bt-on" data-kind="${k}">${k === 'hr' ? '♥' : '🏃'} ${T(`Connecter ${k === 'hr' ? 'la FC' : 'le tapis'}`, `Connect ${k === 'hr' ? 'HR' : 'treadmill'}`)}</button>`
+    : `<div class="bt-dev"><span><b data-bt="${k}">…</b><small>${esc((BT[k].dev && BT[k].dev.name) || btName(k))}</small></span><button type="button" class="del" data-act="bt-off" data-kind="${k}" aria-label="${T(`Déconnecter ${btName(k)}`, `Disconnect ${btName(k)}`)}">×</button></div>`).join('')}</div>
+    ${BT.hr.st !== 'off' || (isRun() && BT.tm.st !== 'off') ? '<button type="button" class="btn rose block" data-act="bt-note" id="bt-note"></button>' : ''}`;
+  updBT();
+}
+// Premier palier visible sans FC : c'est là que la mesure se note
+function btTarget(root) {
+  const max = maxShown(root), i = $$(max ? '.max-row' : '.step-row', root).findIndex(r => !r.hidden && !$('[data-k="hr"]', r).value.trim());
+  return i < 0 ? null : { row: $$(max ? '.max-row' : '.step-row', root)[i], n: i + 1, max };
+}
+function btRead() {
+  const hr = btVal('hr'), kmh = isRun() ? btVal('tm') : null;
+  return { hr: hr != null ? Math.round(hr) : null, w: kmh != null && kmh >= 1 ? +kmh.toFixed(1) : null };
+}
+function updBT() {
+  const root = $('.sheet:not(.leaving)'), el = root && $('#bt', root); if (!el) return;
+  const hr = btVal('hr'), kmh = btVal('tm'), set = (k, txt) => { const b = $(`[data-bt="${k}"]`, el); if (b) b.textContent = txt; };
+  set('hr', hr != null ? `${fmt(hr)} bpm` : '…');
+  set('tm', kmh == null ? '…' : kmh < 1 ? T('à l\'arrêt', 'stopped') : fxu(kmh));
+  const b = $('#bt-note', el); if (!b) return;
+  const t = btTarget(root), m = btRead();
+  b.disabled = !t || (m.hr == null && m.w == null);
+  b.textContent = !t ? T('Tous les paliers ont une FC', 'Every step has a HR') : T(`Noter au palier ${t.max ? 'max ' : ''}${t.n}`, `Log to ${t.max ? 'max ' : ''}step ${t.n}`);
+}
+function btNote(root) {
+  const t = btTarget(root), m = btRead(); if (!t || (m.hr == null && m.w == null)) return;
+  if (m.hr != null) $('[data-k="hr"]', t.row).value = m.hr;
+  if (m.w != null) setSpd($('[data-k="w"]', t.row), m.w);
+  t.row.dispatchEvent(new Event('input', { bubbles: true })); updBT();
+}
+setInterval(() => { if (BT.hr.st !== 'off' || BT.tm.st !== 'off') updBT(); }, 1000);
 
 // Test paliers pour Zwift : on demande seulement les watts de départ. ftpOverride fixe une FTP de référence
 // égale au dernier palier, donc Zwift affiche les watts exacts quelle que soit la FTP du profil.
@@ -2765,6 +3088,7 @@ function enter(user) {
   try { localStorage.setItem('globule:has-account', '1'); } catch { /* stockage bloqué */ }
   if (location.hash) history.replaceState(null, '', SITE_URL);
   state.user = user; state.name = (user.user_metadata && user.user_metadata.name) || '';
+  loadRunUnit(user.user_metadata);
   loadGz(user); loadGzOn(user.user_metadata); loadProto(user); loadSports(user.user_metadata); loadTemplates(user.user_metadata && user.user_metadata.templates);
   state.viewAs = null; document.body.classList.remove('readonly');
   syncProfile();
@@ -2860,8 +3184,8 @@ document.addEventListener('click', async e => {
       if (!m) { toast(T('Temps attendu au format mm:ss ou h:mm:ss', 'Expected time as mm:ss or h:mm:ss')); break; }
       const sec = (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]), kmh = 10 / (sec / 3600);
       const st = Math.round(kmh * 0.7 * 2) / 2;
-      $('#set-p-start').value = inVal(st);
-      toast(T(`10 km à ${fmt(kmh, 1)} km/h : départ ${fmt(st, 1)} km/h. Enregistre ton protocole.`, `10 km at ${fmt(kmh, 1)} km/h: start ${fmt(st, 1)} km/h. Save your protocol.`), true);
+      setSpd($('#set-p-start'), st);
+      toast(T(`10 km à ${fmt(kmh, 1)} km/h : départ ${fxu(st)}. Enregistre ton protocole.`, `10 km at ${fmt(kmh, 1)} km/h: start ${fxu(st)}. Save your protocol.`), true);
       break;
     }
     case 'ramp-pick': { const sel = $('#ramp-start'); if (sel) rampDownload(+sel.value, el.dataset.fmt); break; }
@@ -2898,15 +3222,30 @@ document.addEventListener('click', async e => {
     case 'save-session': saveSession(root); break;
     case 'del-session': destroy('sessions', id, T('cette séance', 'this session')); break;
     case 'new-steps': testIntro(); break;
-    case 'intro-go': closeIntro(() => stepForm(null, true)); break;
-    case 'intro-close': closeIntro(); break;
+    case 'intro-go': if (introOk()) closeIntro(() => stepForm(null, true)); else introLast(); break;
+    case 'intro-close': state.draft = null; closeIntro(); break;
+    case 'in-adj': introAdjust(el.dataset.k, +el.dataset.d); break;
+    case 'run-unit': {
+      const u = el.dataset.val === 'pace' ? 'pace' : 'kmh'; if (u === state.runUnit) break;
+      const inIntro = !!el.closest('.intro'), inSet = !!(root && root.dataset.settings);
+      const saving = saveRunUnit(u);
+      if (inIntro) introStart(); else { render(); if (inSet) settingsSheet(true); }
+      await saving; break;
+    }
+    case 'max-on': maxOn(root); break;
+    case 'max-off': maxOff(root); break;
+    case 'max-add': maxAdd(root); break;
+    case 'max-del': el.closest('.max-row').remove(); maxFill(root); if (sheetRefresh) sheetRefresh(); break;
+    case 'bt-on': btConnect(el.dataset.kind); break;
+    case 'bt-off': btDrop(el.dataset.kind); break;
+    case 'bt-note': btNote(root); break;
     case 'open-steps': state.pick = 'lt1'; stepDetail(id); break;
     case 'edit-steps': stepForm(state.tests.find(t => t.id === id)); break;
     case 'save-steps': saveSteps(root); break;
     case 'add-row': {
-      const rows = $('#rows', root), last = $$('.step-row [data-k="w"]', rows).map(i => ({ w: num(i.value) })).filter(s => s.w != null).pop();
+      const rows = $('#rows', root), last = $$('.step-row [data-k="w"]', rows).map(i => ({ w: spdOf(i) })).filter(s => s.w != null).pop();
       const n = $$('.step-row', rows).length;
-      rows.insertAdjacentHTML('beforeend', stepRow({ w: last ? last.w + proto().step : proto().start }, n));
+      rows.insertAdjacentHTML('beforeend', stepRow({ w: rnd(last ? last.w + (num(root.dataset.pstep) || proto().step) : proto().start) }, n));
       $('.step-row:last-child [data-k="hr"]', rows).focus();
       break;
     }
@@ -2930,14 +3269,14 @@ document.addEventListener('click', async e => {
     }
     case 'new-gz': pickSession(); break;
     case 'save-proto': {
-      const P = { start: rnd(num($('#set-p-start').value)), step: rnd(num($('#set-p-step').value)), n: Math.round(num($('#set-p-n').value)), dur: Math.round(num($('#set-p-dur').value) || SP().proto.dur) };
+      const P = { start: rnd(spdOf($('#set-p-start'))), step: rnd(num($('#set-p-step').value)), n: Math.round(num($('#set-p-n').value)), dur: Math.round(num($('#set-p-dur').value) || SP().proto.dur) };
       const L = SP().lim;
-      if (!validProto(P)) { toast(T(`Protocole invalide : départ ${fx(L.start[0])} à ${fxu(L.start[1])}, +${fx(L.step[0])} à ${fxu(L.step[1])}, 3 à 15 paliers de 2 à 8 min`, `Invalid protocol: start ${fx(L.start[0])} to ${fxu(L.start[1])}, +${fx(L.step[0])} to ${fxu(L.step[1])}, 3 to 15 steps`)); break; }
+      if (!validProto(P)) { toast(T(`Protocole invalide : départ ${fx(L.start[0])} à ${fxu(L.start[1])}, +${fmt(L.step[0], SP().d)} à ${fxStep(L.step[1])}, 3 à 15 paliers de 2 à 8 min`, `Invalid protocol: start ${fx(L.start[0])} to ${fxu(L.start[1])}, +${fmt(L.step[0], SP().d)} to ${fxStep(L.step[1])}, 3 to 15 steps`)); break; }
       state.protos[state.sport] = P;
       const key = isRun() ? 'protoRun' : 'proto';
       if (DEMO) localStorage.setItem(isRun() ? 'globule:proto-run' : 'globule:proto', JSON.stringify(P));
       else { const { error } = await updMeta({ data: { [key]: P } }); if (error) { toast(T('Pas enregistré : ', 'Not saved: ') + error.message); break; } }
-      render(); toast(T(`Protocole : ${fxu(P.start)}, +${fxu(P.step)}, ${P.n} paliers`, `Protocol: ${fxu(P.start)}, +${fxu(P.step)}, ${P.n} steps`));
+      render(); toast(T(`Protocole : ${fxu(P.start)}, +${fxStep(P.step)}, ${P.n} paliers`, `Protocol: ${fxu(P.start)}, +${fxStep(P.step)}, ${P.n} steps`));
       break;
     }
     case 'save-gz': {
