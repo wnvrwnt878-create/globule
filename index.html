@@ -948,7 +948,7 @@ function coachSection() {
       <button type="button" class="btn violet" data-act="claim-code">${T('Ajouter', 'Add')}</button></div>
     <div style="height:4px"></div>`;
 }
-const WRITE_ACTS = new Set(['gz-mode', 'delete-account', 'give-consent', 'new-session', 'new-steps', 'save-steps', 'save-iv', 'save-session', 'save-tpl', 'new-tpl', 'del-tpl', 'use-tpl', 'del-session', 'del-test', 'set-thr', 'reset-thr', 'edit-steps',
+const WRITE_ACTS = new Set(['gz-mode', 'delete-account', 'give-consent', 'new-session', 'new-steps', 'save-steps', 'save-iv', 'save-session', 'save-tpl', 'new-tpl', 'del-tpl', 'use-tpl', 'del-session', 'del-test', 'set-thr', 'reset-thr', 'ignore-la', 'save-thr', 'edit-steps',
   'add-row', 'del-row', 'add-iv', 'save-name', 'save-gz', 'save-proto', 'set-gzon', 'edit-sports', 'save-sports', 'toggle-sport', 'calc-start', 'settings', 'export', 'new-gz', 'pick',
   'invite-coach', 'claim-code', 'unlink', 'share-code']);
 
@@ -1019,13 +1019,16 @@ function seedDemo() {
 /* ---------- Calculs ---------- */
 // LT1 auto : palier qui précède le premier saut >= 0,4 mmol. Confirmé si le palier suivant reste au-dessus.
 // LT2 auto : Dmax modifiée (courbe lissée en polynôme de degré 3, point le plus éloigné de la corde LT1 -> dernier palier).
+// data.noLa : lactate ignoré par l'athlète (mesures douteuses). Les valeurs restent enregistrées (laRaw) mais ne
+// servent plus à aucun calcul : seuls les seuils placés à la main comptent.
 function analyzeSteps(test) {
+  const noLa = !!(test.data && test.data.noLa);
   const steps = ((test.data && test.data.steps) || [])
-    .map(s => ({ w: num(s.w), hr: num(s.hr), la: num(s.la), rpe: num(s.rpe) }))
-    .filter(s => s.w != null && s.la != null)
+    .map(s => ({ w: num(s.w), hr: num(s.hr), la: noLa ? null : num(s.la), laRaw: num(s.la), rpe: num(s.rpe) }))
+    .filter(s => s.w != null && (noLa || s.la != null))
     .sort((a, b) => a.w - b.w);
   let auto = null, firstAny = null;
-  for (let i = 1; i < steps.length; i++) {
+  for (let i = 1; i < steps.length && !noLa; i++) {
     if (steps[i].la - steps[i - 1].la >= 0.4 - 1e-9) {
       const confirmed = i + 1 < steps.length && steps[i + 1].la - steps[i - 1].la >= 0.4 - 1e-9;
       const cand = { idx: i - 1, jumpIdx: i, confirmed };
@@ -1039,13 +1042,13 @@ function analyzeSteps(test) {
   const lt1W = manualW != null ? manualW : autoW;
   const ref = lt1W != null ? steps.find(s => s.w === lt1W) : null;
   const mIdx = manualW != null ? steps.findIndex(s => s.w === manualW) : -1;
-  const lt2Auto = modDmax(steps, mIdx >= 0 ? mIdx : auto ? auto.idx : null);
+  const lt2Auto = noLa ? null : modDmax(steps, mIdx >= 0 ? mIdx : auto ? auto.idx : null);
   const lt2Manual = num(test.lt2_manual);
   const lt2W = lt2Manual != null ? lt2Manual : lt2Auto;
-  const maxLa = steps.length ? Math.max(...steps.map(s => s.la)) : null;
+  const maxLa = steps.length && !noLa ? Math.max(...steps.map(s => s.la)) : null;
   return {
-    steps, auto, autoW, manualW, lt1W,
-    lt1Hr: ref ? ref.hr : interpHr(steps, lt1W),
+    noLa, steps, auto, autoW, manualW, lt1W,
+    lt1Hr: ref && ref.hr != null ? ref.hr : interpHr(steps, lt1W),
     lt1La: ref ? ref.la : null,
     status: manualW != null ? 'manual' : auto ? (auto.confirmed ? 'confirmed' : 'toconfirm') : 'none',
     lt2Auto, lt2Manual, lt2W, maxLa,
@@ -1067,6 +1070,7 @@ function interpHr(steps, w) {
   return null;
 }
 function laAt(steps, w) {
+  steps = steps.filter(s => s.la != null);
   if (w == null || steps.length < 2 || w < steps[0].w || w > steps[steps.length - 1].w) return null;
   for (let i = 1; i < steps.length; i++) {
     if (w <= steps[i].w) { const a = steps[i - 1], b = steps[i]; return a.la + (b.la - a.la) * (w - a.w) / (b.w - a.w || 1); }
@@ -1120,7 +1124,7 @@ const GZ_QUALITY = ['Intervalles', 'Seuil', 'Tempo'];
 function crossW(steps, la) {
   for (let i = 1; i < steps.length; i++) {
     const a = steps[i - 1], b = steps[i];
-    if (a.la <= la && b.la >= la && b.la !== a.la) return a.w + (b.w - a.w) * (la - a.la) / (b.la - a.la);
+    if (a.la != null && b.la != null && a.la <= la && b.la >= la && b.la !== a.la) return a.w + (b.w - a.w) * (la - a.la) / (b.la - a.la);
   }
   return null;
 }
@@ -1143,7 +1147,7 @@ function gzRangeFor(a) {
 }
 let gzMemo = null;
 function GZR() {
-  const key = [state.sport, state.gzMode, state.gzOff.lo, state.gzOff.hi, state.gz.lo, state.gz.hi, state.tests.length, state.tests.map(t => t.id + (t.lt2_manual || '')).join(',')].join('|');
+  const key = [state.sport, state.gzMode, state.gzOff.lo, state.gzOff.hi, state.gz.lo, state.gz.hi, state.tests.length, state.tests.map(t => [t.id, t.lt1_manual, t.lt2_manual, !!(t.data && t.data.noLa)].join('/')).join(',')].join('|');
   if (gzMemo && gzMemo.key === key) return gzMemo.r;
   const Z = currentZones();
   const r = gzRangeFor(Z.s2);
@@ -1155,6 +1159,7 @@ function bandWatts(Z) {
   const B = { lo, hi, wLo: null, wHi: null, hrLo: null, hrHi: null, capped: false, above: false, startsAbove: false, firstLa: null };
   if (!GZ_ON()) return B; // Golden Zone désactivée dans les réglages
   const curve = Z.s2 || Z.s;
+  if (curve && curve.noLa) { B.noLa = true; return B; } // pas de lactate fiable : pas de watts de Golden Zone
   // Courbe qui ne descend jamais sous le haut de la plage : impossible d'y placer la Golden Zone
   if (curve && curve.steps.length && Math.min(...curve.steps.map(x => x.la)) > hi + 1e-9) { B.startsAbove = true; B.firstLa = curve.steps[0].la; B.minLa = Math.min(...curve.steps.map(x => x.la)); return B; }
   if (curve) {
@@ -1261,7 +1266,7 @@ function setMascotLactate(svg, la) {
 function lastLactate() {
   const pts = [];
   state.sessions.forEach(s => { if (num(s.lactate) != null) pts.push({ date: s.date, created_at: s.created_at, la: num(s.lactate) }); });
-  state.tests.forEach(t => { if (t.kind === 'steps') { const a = analyzeSteps(t); if (a.steps.length) pts.push({ date: t.date, created_at: t.created_at, la: a.steps[a.steps.length - 1].la }); } });
+  state.tests.forEach(t => { if (t.kind === 'steps') { const a = analyzeSteps(t); if (a.steps.length && !a.noLa) pts.push({ date: t.date, created_at: t.created_at, la: a.steps[a.steps.length - 1].la }); } });
   pts.sort(byDateDesc);
   return pts.length ? pts[0].la : null;
 }
@@ -1597,7 +1602,7 @@ function zonesPanel(Z) {
     const pc = (a, b) => (isRun() ? (a != null && b != null ? altRange(a, b) : a != null ? altU(a) : '') : '');
     const j = (...x) => x.filter(Boolean).join('<br>');
     if (i === 0) return { w: `${slower()} ${W(hi)}`, h: j(isRun() && hi != null ? `${slowerAlt()} ${altU(hi)}` : '', HR(hr[0]) ? `${T('FC', 'HR')} &lt; ${HR(hr[0])}` : '') };
-    if (i === 4) return hi == null && lo == null ? { w: T('n.d.', 'n/a'), h: T(`test arrêté sous ${fmt(L ? L.la5 : LA_I5, 1)} mmol`, `test stopped below ${fmt(L ? L.la5 : LA_I5, 1)} mmol`) } : { w: `${faster()} ${W(lo)}`, h: j(isRun() ? `${fasterAlt()} ${pc(lo)}` : '', HR(hr[3]) ? `${T('FC', 'HR')} &gt; ${HR(hr[3])}` : '') };
+    if (i === 4) return hi == null && lo == null ? { w: T('n.d.', 'n/a'), h: Z.s2 && Z.s2.noLa ? T('lactate ignoré', 'lactate ignored') : T(`test arrêté sous ${fmt(L ? L.la5 : LA_I5, 1)} mmol`, `test stopped below ${fmt(L ? L.la5 : LA_I5, 1)} mmol`) } : { w: `${faster()} ${W(lo)}`, h: j(isRun() ? `${fasterAlt()} ${pc(lo)}` : '', HR(hr[3]) ? `${T('FC', 'HR')} &gt; ${HR(hr[3])}` : '') };
     if (i === 3 && hi == null) return { w: `${faster()} ${W(lo)}`, h: j(isRun() ? `${fasterAlt()} ${pc(lo)}` : '', HR(hr[2]) ? `${T('FC', 'HR')} &gt; ${HR(hr[2])}` : '') };
     return { w: T(`${fx(lo)} à ${W(hi)}`, `${fx(lo)} to ${W(hi)}`), h: j(pc(lo, hi), HR(hr[i - 1]) && HR(hr[i]) ? T(`FC ${HR(hr[i - 1])} à ${HR(hr[i])}`, `HR ${HR(hr[i - 1])} to ${HR(hr[i])}`) : '') };
   };
@@ -1605,6 +1610,7 @@ function zonesPanel(Z) {
   if (Z.s && Z.s.status === 'toconfirm') flags.push(T('LT1 à confirmer', 'LT1 to confirm'));
   if (Z.s && Z.s.status === 'manual') flags.push(T('LT1 choisi à la main', 'LT1 set by hand'));
   if (Z.s2 && Z.s2.lt2Status === 'manual') flags.push(T('LT2 choisi à la main', 'LT2 set by hand'));
+  if ((Z.s && Z.s.noLa) || (Z.s2 && Z.s2.noLa)) flags.push(T('Lactate ignoré', 'Lactate ignored'));
   const gzLeg = G.wLo != null && G.wHi != null ? `<div class="gz-legend">
       <span class="what"><i class="sw solid"></i>${T(`Golden Zone ${fx(G.wLo)} à ${fxu(G.wHi)}`, `Golden Zone ${fx(G.wLo)} to ${fxu(G.wHi)}`)}</span>
     </div>` : '';
@@ -1650,10 +1656,11 @@ function gzThermo(Z) {
 function goldenPanel(Z) {
   const G = goldenZone(Z), wk = gzWeek(), r = v => fmt(v, 1);
   const cell = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
-  const watts = G.wLo != null ? T(`${fx(G.wLo)} à ${fxu(G.wHi)}`, `${fx(G.wLo)} to ${fxu(G.wHi)}`) : G.above ? T('au-dessus de ton LT2', 'above your LT2') : G.startsAbove ? T('hors de ta courbe', 'off your curve') : T('à calculer', 'to be calculated');
+  const watts = G.wLo != null ? T(`${fx(G.wLo)} à ${fxu(G.wHi)}`, `${fx(G.wLo)} to ${fxu(G.wHi)}`) : G.above ? T('au-dessus de ton LT2', 'above your LT2') : G.noLa ? T('lactate ignoré', 'lactate ignored') : G.startsAbove ? T('hors de ta courbe', 'off your curve') : T('à calculer', 'to be calculated');
   const hr = G.hrLo != null && G.hrHi != null ? T(`${fmt(G.hrLo)} à ${fmt(G.hrHi)}`, `${fmt(G.hrLo)} to ${fmt(G.hrHi)}`) : T('n.d.', 'n/a');
   const note = G.startsAbove ? T(`Anomalie au labo : ta courbe ne descend jamais sous ${fmt(G.minLa, 1)} mmol (1er palier à ${fmt(G.firstLa, 1)} mmol), donc elle ne traverse pas ta plage de ${fmt(G.lo, 1)} à ${fmt(G.hi, 1)} mmol. Causes fréquentes : échauffement trop court ou trop dur, départ trop haut, doigt pas sec (la sueur contient du lactate). Au prochain test, échauffe-toi 15 min très facile et pars plus bas.`,
       `Lab anomaly: your curve never drops below ${fmt(G.minLa, 1)} mmol (first step at ${fmt(G.firstLa, 1)} mmol), so it never crosses your ${fmt(G.lo, 1)} to ${fmt(G.hi, 1)} mmol range. Common causes: warm-up too short or too hard, start too high, finger not dry (sweat contains lactate). Next test, warm up 15 min very easy and start lower.`)
+    : G.noLa ? T('Tu as ignoré le lactate de ce test : je ne peux pas lire de watts de Golden Zone. Reste sous ton LT2 et vérifie ton lactate en séance.'.replace('de watts', isRun() ? 'de vitesse' : 'de watts'), "You ignored this test's lactate, so I can't read a Golden Zone from it. Stay below your LT2 and check your lactate during sessions.")
     : G.above ? T('Ta plage commence au-dessus de ton LT2 : elle est trop haute pour toi. Baisse-la dans mon onglet.', "Your range starts above your LT2: it's too high for you. Lower it in my tab.")
     : G.wLo == null ? T('Il me faut une courbe de lactate qui traverse ta plage : un test paliers jusqu\'à 5 mmol.', 'I need a lactate curve that crosses your range: a step test up to 5 mmol.')
     : G.capped ? T('Plafonnée à ton LT2 : la Golden Zone reste sous ton 2e seuil, jamais dessus.', 'Capped at your LT2: the Golden Zone stays below your 2nd threshold, never above.')
@@ -1793,7 +1800,7 @@ function viewGlobule() {
     <p class="say">${T('Comment je calcule, dans mon labo', 'How I calculate, in my lab')}</p>
     <p>${T('<b>LT1</b> = le palier juste avant le premier saut d\'au moins 0,4 mmol. Les lecteurs ont environ 0,2 à 0,3 mmol d\'erreur, donc je vérifie que ça reste haut au palier suivant.', '<b>LT1</b> = the step just before the first jump of at least 0.4 mmol. Meters have about 0.2 to 0.3 mmol of error, so I check that it stays high on the next step.')}</p>
     <p>${T('<b>LT2</b> = méthode Dmax modifiée : je lisse ta courbe, je trace une droite de LT1 au dernier palier, et LT2 est le point de la courbe le plus éloigné de cette droite. Je le confirme quand ton lactate dépasse 5 mmol : la méthode a besoin de points bien au-delà du seuil pour trouver le coude, même si ton seuil est plus bas. Avant, j\'écris "à confirmer". LT2 se précise d\'environ un demi-palier à chaque palier ajouté, c\'est normal avec cette méthode.', '<b>LT2</b> = modified Dmax method: I smooth your curve, draw a straight line from LT1 to the last step, and LT2 is the point on the curve farthest from that line. I confirm it once your lactate goes past 5 mmol: the method needs points well beyond the threshold to find the bend, even if your threshold is lower. Until then I write “to confirm”. LT2 shifts by about half a step with each step you add, which is normal with this method.')}</p>
-    <p>${T('Tu peux toujours déplacer LT1 ou LT2 à la main en touchant la courbe.', 'You can always move LT1 or LT2 by hand by tapping the curve.')}</p>
+    <p>${T('Tu peux toujours déplacer LT1 ou LT2 à la main en touchant la courbe. Mesures bizarres ? Ouvre le test, active « Ignorer le lactate » et entre tes seuils.', 'You can always move LT1 or LT2 by hand by tapping the curve. Odd readings? Open the test, turn on “Ignore lactate” and enter your thresholds.')}</p>
     ${isRun() ? `<p class="muted" style="font-size:13px">${T('Sources du protocole course : Olympiatoppen (4 à 5 paliers de 5 min, +1 km/h, 30 s de pause), Jamnick et al. 2018 (avec des paliers de 4 min, la méthode Dmax modifiée est la plus proche de l\'état stable du lactate), étude sur la vitesse de départ (70 % de la vitesse de course). Garde toujours la même durée de palier : les seuils changent avec elle.', 'Running protocol sources: Olympiatoppen (4 to 5 steps of 5 min, +1 km/h, 30 s pause), Jamnick et al. 2018 (with 4 min steps, the modified Dmax method lands closest to maximal lactate steady state), a study on start speed (70% of race speed). Always keep the same step length: thresholds shift with it.')}</p>` : ''}
   </details>
   <details class="panel proto" data-key="myproto">
@@ -2109,18 +2116,18 @@ function stepForm(test, focus) {
 function saveSteps(root) {
   const steps = readSteps(root);
   if (badSpd(root)) { $('.err', root).textContent = badSpdMsg(); return; }
-  const valid = steps.filter(s => s.w != null && s.la != null);
+  const id = root.dataset.id || null;
+  const old = id ? state.tests.find(t => t.id === id) : null, noLa = !!(old && old.data && old.data.noLa);
+  const valid = steps.filter(s => s.w != null && (noLa || s.la != null));
   if (valid.length < 3) { $('.err', root).textContent = T(`Il faut au moins 3 paliers avec ${SP().name} et lactate.`, `You need at least 3 steps with ${SP().name} and lactate.`); return; }
   const rp = readRamp(root), maxErr = isRun() ? maxError(root) : '';
   if (maxErr) { $('.err', root).textContent = maxErr; return; }
   if (!isRun() && rp && (rp.last == null || (rp.start != null && rp.last < rp.start) || (rp.sec != null && (rp.sec < 0 || rp.sec >= 120)))) { $('.err', root).textContent = T('Rampe : indique le dernier palier tenu (au moins le départ) et 0 à 119 secondes sur le suivant.', 'Ramp: enter the last full step (at least the start) and 0 to 119 seconds on the next one.'); return; }
   if (steps.some(s => s.la != null && (s.la < 0.3 || s.la > 25))) { $('.err', root).textContent = T('Un lactate semble faux (entre 0,3 et 25 mmol attendu). Vérifie la virgule.', 'A lactate value looks wrong (expected between 0.3 and 25 mmol). Check the decimal point.'); return; }
-  const id = root.dataset.id || null;
-  const old = id ? state.tests.find(t => t.id === id) : null;
   persist('tests', id, {
     date: $('#f-date', root).value || todayISO(), kind: 'steps', source: segVal(root, 'src'),
-    data: { baseline: num($('#f-base', root).value), steps, ramp: readRamp(root) }, note: $('#f-note', root).value.trim() || null,
-    lt1_manual: old && old.lt1_manual != null && valid.some(s => s.w === num(old.lt1_manual)) ? old.lt1_manual : null,
+    data: { baseline: num($('#f-base', root).value), steps, ramp: readRamp(root), ...(noLa ? { noLa: true } : {}) }, note: $('#f-note', root).value.trim() || null,
+    lt1_manual: old && old.lt1_manual != null && (noLa || valid.some(s => s.w === num(old.lt1_manual))) ? old.lt1_manual : null,
     lt2_manual: old && old.lt2_manual != null ? old.lt2_manual : null
   }, T('Test enregistré au labo', 'Test saved to the lab'), before => { const now = bestMarks(); return beats(now.lt1, before.lt1) || beats(now.lt2, before.lt2) ? 'record' : null; },
   saved => { state.pick = 'lt1'; stepDetail(saved.id); });
@@ -2156,19 +2163,20 @@ function stepDetail(id, keep) {
   const prev = state.tests.filter(x => x.kind === 'steps' && x.id !== t.id && (x.date || '') <= (t.date || '')).sort(byDateDesc)[0];
   const pa = prev ? analyzeSteps(prev) : null;
   const ws = a.steps.map(s => s.w).concat(pa ? pa.steps.map(s => s.w) : []);
-  const las = a.steps.map(s => s.la).concat(pa ? pa.steps.map(s => s.la) : []);
+  const las = a.steps.map(s => s.laRaw).concat(pa ? pa.steps.map(s => s.la) : []);
   const hrs = a.steps.map(s => s.hr).filter(v => v != null);
   const series = [];
   if (pa && pa.steps.length > 1) series.push({ pts: pa.steps.map(s => ({ x: s.w, y: s.la })), color: '#9A88B8', dash: '3 4', dots: false, width: 2 });
   if (hrs.length > 1) series.push({ pts: a.steps.map(s => ({ x: s.w, y: s.hr })), color: '#6A2BF0', dash: '5 5', right: true, dots: false, width: 2 });
-  series.push({ pts: a.steps.map(s => ({ x: s.w, y: s.la, fill: s.w === a.lt1W ? '#3FE8B9' : '#FF2D8E', r: s.w === a.lt1W ? 7 : 5 })), color: '#FF2D8E', width: 3.5 });
+  if (a.noLa) series.push({ pts: a.steps.map(s => ({ x: s.w, y: s.laRaw })), color: '#A8557F', dash: '3 4', width: 2, r: 4 });
+  else series.push({ pts: a.steps.map(s => ({ x: s.w, y: s.la, fill: s.w === a.lt1W ? '#3FE8B9' : '#FF2D8E', r: s.w === a.lt1W ? 7 : 5 })), color: '#FF2D8E', width: 3.5 });
   const vlines = [];
   if (a.lt1W != null) vlines.push({ x: a.lt1W, color: '#13B98A', label: 'LT1' });
   if (a.lt2W != null) vlines.push({ x: a.lt2W, color: '#C2006A', label: 'LT2' });
   if (a.manualW != null && a.autoW != null && a.autoW !== a.manualW) vlines.push({ x: a.autoW, color: '#9A88B8', dash: '4 4' });
   if (a.lt2Manual != null && a.lt2Auto != null && a.lt2Auto !== a.lt2Manual) vlines.push({ x: a.lt2Auto, color: '#9A88B8', dash: '4 4' });
   const chart = a.steps.length > 1 ? chartSVG({ xRange: [Math.min(...ws), Math.max(...ws)], yRange: [0, Math.max(4, gzTop() + .5, ...las)], y2Range: hrs.length > 1 ? [Math.min(...hrs) - 5, Math.max(...hrs) + 5] : null,
-    xFmt: xTick, xTitle: isPace() ? 'min/km' : SP().name, yTitle: 'mmol/L', y2Title: hrs.length > 1 ? T('FC', 'HR') : '', h: 230, series, vlines, hbands: gzBands(),
+    xFmt: xTick, xTitle: isPace() ? 'min/km' : SP().name, yTitle: 'mmol/L', y2Title: hrs.length > 1 ? T('FC', 'HR') : '', h: 230, series, vlines, hbands: a.noLa ? [] : gzBands(),
     extra: state.viewAs ? '' : (sx, sy) => { const xs = a.steps.map(s => sx(s.w)); return a.steps.map((s, i) => { const l = i ? (xs[i - 1] + xs[i]) / 2 : xs[i] - 20, r = i < xs.length - 1 ? (xs[i] + xs[i + 1]) / 2 : xs[i] + 20;
       return `<rect x="${l.toFixed(1)}" y="0" width="${(r - l).toFixed(1)}" height="230" fill="transparent" data-act="set-thr" data-id="${t.id}" data-w="${s.w}" style="cursor:pointer"><title>${T(`Choisir ${fxu(s.w)} comme ${pick.toUpperCase()}`, `Set ${fxu(s.w)} as ${pick.toUpperCase()}`)}</title></rect>`; }).join(''); } }) : '';
   const m1 = {
@@ -2183,27 +2191,54 @@ function stepDetail(id, keep) {
     manual: T(`LT2 choisi à la main. L'auto disait ${a.lt2Auto != null ? fxu(a.lt2Auto) : 'rien'}.`, `LT2 set by hand. Auto said ${a.lt2Auto != null ? fxu(a.lt2Auto) : 'nothing'}.`),
     none: T('LT2 : pas assez de paliers après LT1. Il en faut au moins 2 de plus, idéalement jusqu\'à 5 mmol.', 'LT2: not enough steps after LT1. You need at least 2 more, ideally up to 5 mmol.')
   }[a.lt2Status];
+  const place = (l, w) => (w != null ? T(`${l} placé à la main : ${fxu(w)}.`, `${l} set by hand: ${fxu(w)}.`) : T(`${l} : à toi de le placer.`, `${l}: up to you to place it.`));
+  const say = a.noLa ? `${T('Lactate ignoré, tes mesures restent notées.', 'Lactate ignored, your readings are still saved.')}<br>${place('LT1', a.lt1W)}<br>${place('LT2', a.lt2W)}` : `${m1}<br>${m2}`;
+  const ignoreUI = state.viewAs ? '' : `<button type="button" class="switch-row" role="switch" aria-checked="${a.noLa}" data-act="ignore-la" data-id="${t.id}" style="margin-bottom:12px"><span>${T('Ignorer le lactate', 'Ignore lactate')}<small style="display:block;font-weight:500">${T('Mesures bizarres ? Place tes seuils toi-même.', 'Odd readings? Set your thresholds yourself.')}</small></span><i class="sw" aria-hidden="true"></i></button>
+    ${a.noLa ? `<div class="grid2"><label class="field"><span>LT1 (${SP().u})</span><input class="inp" id="thr-lt1" ${spdIn(a.lt1W)}></label><label class="field"><span>LT2 (${SP().u})</span><input class="inp" id="thr-lt2" ${spdIn(a.lt2W)}></label></div>
+    <p class="err" role="alert"></p>
+    <button type="button" class="btn rose block" data-act="save-thr" data-id="${t.id}" style="margin-bottom:12px">${T('Enregistrer mes seuils', 'Save my thresholds')}</button>` : ''}`;
   const box = (w, hr, lab) => `<div><b>${w != null ? fx(w) : T('n.d.', 'n/a')}</b><span>${lab}${hr != null ? T(', FC ', ', HR ') + fmt(hr) : ''}</span></div>`;
   openSheet(T(`Test paliers du ${fdate(t.date)}`, `Step test, ${fdate(t.date)}`), `
     ${chart}
-    ${pa ? `<div class="legend"><span><i style="background:#FF2D8E"></i>${T('ce test', 'this test')}</span><span><i style="background:#9A88B8"></i>${T(`test du ${fdate(prev.date)}`, `test on ${fdate(prev.date)}`)}</span>${hrs.length > 1 ? '<span><i style="background:#6A2BF0"></i>' + T('FC', 'HR') + '</span>' : ''}</div>` : ''}
+    ${pa ? `<div class="legend"><span><i style="background:${a.noLa ? '#A8557F' : '#FF2D8E'}"></i>${a.noLa ? T('ce test (ignoré)', 'this test (ignored)') : T('ce test', 'this test')}</span><span><i style="background:#9A88B8"></i>${T(`test du ${fdate(prev.date)}`, `test on ${fdate(prev.date)}`)}</span>${hrs.length > 1 ? '<span><i style="background:#6A2BF0"></i>' + T('FC', 'HR') + '</span>' : ''}</div>` : ''}
     ${state.viewAs ? '' : `<div class="field" style="margin-top:10px"><span class="muted" style="font-size:13px;font-weight:600">${T('Choisis le seuil, puis touche la courbe à hauteur d\'un palier pour le déplacer', 'Pick the threshold, then tap the curve at a step to move it')}</span>
       <div class="seg" role="group" aria-label="${T('Seuil à régler', 'Threshold to set')}"><button type="button" data-act="pick" data-id="${t.id}" data-mode="lt1" aria-pressed="${pick === 'lt1'}">LT1</button><button type="button" data-act="pick" data-id="${t.id}" data-mode="lt2" aria-pressed="${pick === 'lt2'}">LT2</button></div></div>`}
     <div class="kv">${box(a.lt1W, a.lt1Hr, `LT1 (${SP().u})`)}${box(a.lt2W, a.lt2Hr, `LT2 (${SP().u})`)}<div><b>${a.maxLa != null ? fmt(a.maxLa, 1) : T('n.d.', 'n/a')}</b><span>${T('mmol max', 'mmol max')}</span></div></div>
-    <div class="result"><span class="hand">${m1}<br>${m2}</span></div>
+    <div class="result"><span class="hand">${say}</span></div>
+    ${ignoreUI}
     ${(G => G ? `<div class="result gz-result" style="margin-top:0">★ ${T(`<b>Ta Golden Zone sur ce test : ${fx(G.wLo)} à ${fxu(G.wHi)}</b>${G.hrLo != null && G.hrHi != null ? `, FC ${fmt(G.hrLo)} à ${fmt(G.hrHi)}` : ''} (${fmt(GZR().lo, 1)} à ${fmt(GZR().hi, 1)} mmol).`, `<b>Your Golden Zone on this test: ${fx(G.wLo)} to ${fxu(G.wHi)}</b>${G.hrLo != null && G.hrHi != null ? `, HR ${fmt(G.hrLo)} to ${fmt(G.hrHi)}` : ''} (${fmt(GZR().lo, 1)} to ${fmt(GZR().hi, 1)} mmol).`)}</div>` : (GZ_ON() && a.steps.length && Math.min(...a.steps.map(x => x.la)) > gzRangeFor(a).hi + 1e-9
       ? `<p class="warn" style="margin:0 0 12px">${T(`Golden Zone introuvable sur ce test : la courbe ne descend jamais sous ${fmt(Math.min(...a.steps.map(x => x.la)), 1)} mmol, au-dessus de ta plage (${fmt(gzRangeFor(a).lo, 1)} à ${fmt(gzRangeFor(a).hi, 1)} mmol). Échauffement trop court ou départ trop haut ? Au prochain test, 15 min très facile avant et un départ plus bas.`, `Golden Zone not found on this test: the curve never drops below ${fmt(Math.min(...a.steps.map(x => x.la)), 1)} mmol, above your range (${fmt(gzRangeFor(a).lo, 1)} to ${fmt(gzRangeFor(a).hi, 1)} mmol). Warm-up too short or start too high? Next test, 15 min very easy first and a lower start.`)}</p>` : ''))(testGZ(a))}
     ${rampLine(t.data && t.data.ramp)}
     ${a.steps.length ? (matchesProto(a.steps, proto()) ? '<p class="chip" style="display:inline-block;margin:0 0 12px">' + T('Protocole standard', 'Standard protocol') + '</p>' : `<p class="warn" style="margin:0 0 12px">${T(`Hors protocole (départ ${fxu(a.steps[0].w)}) : à comparer avec prudence aux autres tests.`, `Off protocol (start at ${fxu(a.steps[0].w)}): compare with other tests carefully.`)}</p>`) : ''}
-    ${a.manualW != null ? `<button class="btn block" data-act="reset-thr" data-field="lt1_manual" data-id="${t.id}">${T('LT1 automatique', 'Automatic LT1')}</button><div style="height:10px"></div>` : ''}
-    ${a.lt2Manual != null ? `<button class="btn block" data-act="reset-thr" data-field="lt2_manual" data-id="${t.id}">${T('LT2 automatique', 'Automatic LT2')}</button><div style="height:10px"></div>` : ''}
+    ${a.manualW != null && !a.noLa ? `<button class="btn block" data-act="reset-thr" data-field="lt1_manual" data-id="${t.id}">${T('LT1 automatique', 'Automatic LT1')}</button><div style="height:10px"></div>` : ''}
+    ${a.lt2Manual != null && !a.noLa ? `<button class="btn block" data-act="reset-thr" data-field="lt2_manual" data-id="${t.id}">${T('LT2 automatique', 'Automatic LT2')}</button><div style="height:10px"></div>` : ''}
     <div class="list" style="box-shadow:none">${a.steps.map((s, i) => `<div class="item" style="cursor:default"><span class="badge" style="background:${s.w === a.lt1W ? 'var(--menthe)' : 'var(--surface-2)'}">${i + 1}</span>
-      <span class="main"><strong>${fxu(s.w)}${isRun() ? ` <small style="font-weight:500">${altU(s.w)}</small>` : ''}</strong><span>${s.hr != null ? T('FC ', 'HR ') + fmt(s.hr) : ''}${s.rpe != null ? (s.hr != null ? ', ' : '') + 'RPE ' + fmt(s.rpe) : ''}</span></span><span class="num">${fmt(s.la, 1)} mmol</span></div>`).join('')}</div>
+      <span class="main"><strong>${fxu(s.w)}${isRun() ? ` <small style="font-weight:500">${altU(s.w)}</small>` : ''}</strong><span>${s.hr != null ? T('FC ', 'HR ') + fmt(s.hr) : ''}${s.rpe != null ? (s.hr != null ? ', ' : '') + 'RPE ' + fmt(s.rpe) : ''}</span></span><span class="num"${a.noLa ? ' style="opacity:.5;text-decoration:line-through"' : ''}>${fmt(s.laRaw, 1)} mmol</span></div>`).join('')}</div>
     ${num(t.data.baseline) != null ? `<p class="muted" style="font-size:14px">${T(`Repos : ${fmt(num(t.data.baseline), 1)} mmol.`, `Resting: ${fmt(num(t.data.baseline), 1)} mmol.`)}</p>` : ''}
     ${t.source ? `<p class="muted" style="font-size:14px">${T(`Mesuré avec : ${SOURCES[t.source]}.`, `Measured with: ${SOURCES[t.source]}.`)}</p>` : ''}
     ${t.note ? `<p style="font-size:15px">${esc(t.note)}</p>` : ''}
     <div class="row-btns"><button class="btn violet" data-act="edit-steps" data-id="${t.id}">${T('Modifier', 'Edit')}</button><button class="btn danger" data-act="del-test" data-id="${t.id}">${T('Supprimer', 'Delete')}</button></div>`,
   root => { root.dataset.test = t.id; }, { inPlace: !!(keep && cur && cur.dataset.test === t.id) });
+}
+async function ignoreLa(id) {
+  const t = state.tests.find(x => x.id === id); if (!t) return;
+  const on = !(t.data && t.data.noLa), data = { ...t.data }; if (on) data.noLa = true; else delete data.noLa;
+  try {
+    await Store().update('tests', id, { data }); await loadAll(); render(); stepDetail(id, true);
+    toast(on ? T('Lactate ignoré : place tes seuils', 'Lactate ignored: set your thresholds') : T('Lactate repris en compte', 'Lactate back in use'));
+  } catch (e) { toast(T('Pas enregistré : ', 'Not saved: ') + (e.message || T('erreur', 'error'))); }
+}
+// Lactate ignoré : seuils saisis librement, pas forcément sur un palier
+async function saveThr(root, id) {
+  const e1 = $('#thr-lt1', root), e2 = $('#thr-lt2', root), err = m => { $('.err', root).textContent = m; };
+  const v1 = rnd(spdOf(e1)), v2 = rnd(spdOf(e2)), lo = bk(50, 4), hi = bk(700, 30);
+  if ((e1.value.trim() && v1 == null) || (e2.value.trim() && v2 == null)) return err(badSpdMsg());
+  if ([v1, v2].some(v => v != null && (v < lo || v > hi))) return err(T(`Seuil entre ${fx(lo)} et ${fxu(hi)} attendu.`, `Threshold between ${fx(lo)} and ${fxu(hi)} expected.`));
+  if (v1 != null && v2 != null && v1 >= v2) return err(isPace() ? T('LT2 doit être plus rapide que LT1.', 'LT2 must be faster than LT1.') : T('LT2 doit être au-dessus de LT1.', 'LT2 must be above LT1.'));
+  try {
+    await Store().update('tests', id, { lt1_manual: v1, lt2_manual: v2 }); await loadAll(); render(); stepDetail(id, true);
+    toast(T('Seuils enregistrés', 'Thresholds saved'), true);
+  } catch (e) { err(T('Pas enregistré : ', 'Not saved: ') + (e.message || T('erreur', 'error'))); }
 }
 async function setThr(id, field, w) {
   try {
@@ -2463,13 +2498,13 @@ function saveIntervals(root) {
 
 /* ---------- Export CSV (format machine : point décimal, dates ISO) ---------- */
 function exportCSV() {
-  const cols = ['type', 'sport', 'date', 'source', 'palier', 'intensite', 'unite', 'fc', 'lactate_mmol', 'rpe', 'lt1_auto_w', 'lt1_manuel_w', 'lt2_auto_w', 'lt2_manuel_w', 'duree_min', 'type_seance', 'golden_zone', 'note'];
+  const cols = ['type', 'sport', 'date', 'source', 'palier', 'intensite', 'unite', 'fc', 'lactate_mmol', 'rpe', 'lt1_auto_w', 'lt1_manuel_w', 'lt2_auto_w', 'lt2_manuel_w', 'duree_min', 'type_seance', 'golden_zone', 'note', 'lactate_ignore'];
   const rows = [];
   const r = o => cols.map(c => o[c] ?? '');
   const sp = o => ({ sport: sportOf(o) === 'run' ? 'course' : 'velo', unite: sportOf(o) === 'run' ? 'km/h' : 'W' });
   [...state.allTests].filter(t => t.kind === 'steps').sort(byDateDesc).forEach(t => {
     const a = analyzeSteps(t);
-    a.steps.forEach((s, i) => rows.push(r({ type: 'test_paliers', ...sp(t), date: t.date, source: t.source, palier: i + 1, intensite: s.w, fc: s.hr, lactate_mmol: s.la, rpe: s.rpe, lt1_auto_w: a.autoW, lt1_manuel_w: a.manualW, lt2_auto_w: a.lt2Auto, lt2_manuel_w: a.lt2Manual, note: i === 0 ? t.note : '' })));
+    a.steps.forEach((s, i) => rows.push(r({ type: 'test_paliers', ...sp(t), date: t.date, source: t.source, palier: i + 1, intensite: s.w, fc: s.hr, lactate_mmol: s.laRaw, lactate_ignore: a.noLa ? 'oui' : '', rpe: s.rpe, lt1_auto_w: a.autoW, lt1_manuel_w: a.manualW, lt2_auto_w: a.lt2Auto, lt2_manuel_w: a.lt2Manual, note: i === 0 ? t.note : '' })));
     const mx = t.data && t.data.ramp;
     if (mx && Array.isArray(mx.rows)) mx.rows.forEach((m, i) => rows.push(r({ type: 'test_max', ...sp(t), date: t.date, source: t.source, palier: i + 1, intensite: m.w, fc: m.hr, rpe: m.rpe, lactate_mmol: i === mx.rows.length - 1 ? mx.la : null, duree_min: +((m.sec != null ? m.sec : mx.dur) / 60).toFixed(2) })));
   });
@@ -3278,6 +3313,8 @@ document.addEventListener('click', async e => {
     }
     case 'pick': state.pick = el.dataset.mode === 'lt2' ? 'lt2' : 'lt1'; stepDetail(id, true); break;
     case 'set-thr': setThr(id, state.pick === 'lt2' ? 'lt2_manual' : 'lt1_manual', num(el.dataset.w)); break;
+    case 'ignore-la': ignoreLa(id); break;
+    case 'save-thr': saveThr(root, id); break;
     case 'reset-thr': setThr(id, el.dataset.field === 'lt2_manual' ? 'lt2_manual' : 'lt1_manual', null); break;
     case 'del-test': destroy('tests', id, T('ce test', 'this test')); break;
     case 'save-name': {
