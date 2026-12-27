@@ -2503,7 +2503,20 @@ function rouvyPanel() {
     </div>`;
 }
 const xmlEsc = v => String(v).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
-const frac = (w, ftp) => (Math.max(0.2, Math.min(2, w / ftp))).toFixed(3);
+// Départ et watts par palier choisis pour cet export (le protocole enregistré ne change pas)
+const expFields = (start, step) => `<div class="grid2"><label class="field"><span>${T('Premier palier (W)', 'First step (W)')}</span><input class="inp" id="x-start" inputmode="numeric" value="${esc(start)}"></label>
+    <label class="field"><span>${T('+ par palier (W)', '+ per step (W)')}</span><input class="inp" id="x-step" inputmode="numeric" value="${esc(step)}"></label></div>`;
+function readExp(root) {
+  const L = SPORTS.bike.lim, a = num($('#x-start', root).value), b = num($('#x-step', root).value);
+  const start = a == null ? null : Math.round(a), step = b == null ? null : Math.round(b);
+  if (start == null || start < L.start[0] || start > L.start[1]) return { err: T(`Entre un départ entre ${L.start[0]} et ${L.start[1]} W.`, `Enter a start between ${L.start[0]} and ${L.start[1]} W.`) };
+  if (step == null || step < L.step[0] || step > L.step[1]) return { err: T(`Choisis entre ${L.step[0]} et ${L.step[1]} W par palier.`, `Enter between ${L.step[0]} and ${L.step[1]} W per step.`) };
+  return { start, step, last: start + (proto().n - 1) * step };
+}
+// Un .zwo est écrit en % de FTP, plafonné à 200 % : au-delà, les watts du fichier seraient faux
+const zwoTooHigh = (last, ftp) => (last > ftp * 2 ? T(`Le dernier palier (${last} W) dépasse 200 % de ta FTP : prends plutôt le .erg.`, `The last step (${last} W) is over 200% of your FTP: use the .erg instead.`) : '');
+const stepChips = steps => `<div class="tpl-steps">${steps.map((w, i) => `<span class="chip">${i + 1}. <b>${w} W</b></span>`).join('')}</div>`;
+const frac = (w, ftp) => (Math.max(0.02, Math.min(2, w / ftp))).toFixed(3);
 // Watts visés par une séance : milieu de la Golden Zone, sinon juste sous LT2, sinon 90 % de la FTP
 function targetWatts(t, ftp) {
   const Z = currentZones(), G = goldenZone(Z);
@@ -2525,8 +2538,8 @@ ${blocks.map(b => '    ' + b).join('\n')}
 </workout_file>
 `;
 }
-function zwoSteps(ftp, start, override) {
-  const P = { ...proto(), ...(start ? { start } : {}) }, steps = Array.from({ length: P.n }, (_, i) => P.start + i * P.step);
+function zwoSteps(ftp, start, step, override) {
+  const P = { ...proto(), start, step }, steps = Array.from({ length: P.n }, (_, i) => P.start + i * P.step);
   const msg = T('Pause : prélève le lactate', 'Pause: take your lactate sample');
   const blocks = [`<Warmup Duration="600" PowerLow="0.400" PowerHigh="${frac(Math.min(P.start, ftp * 0.6), ftp)}"/>`];
   steps.forEach((w, i) => {
@@ -2535,9 +2548,9 @@ function zwoSteps(ftp, start, override) {
   });
   blocks.push(`<Cooldown Duration="600" PowerLow="0.500" PowerHigh="0.300"/>`);
   const name = T(`Globule test paliers ${P.start} W +${P.step}`, `Globule step test ${P.start} W +${P.step}`);
-  const desc = T(`Protocole Globule (Marius Bakken) : paliers de 5 min de ${P.start} à ${steps[steps.length - 1]} W, 30 s de pause entre chaque pour prélever le lactate. Arrête-toi quand tu dépasses 5 mmol. ${override ? 'Watts exacts, quelle que soit ta FTP Zwift.' : `FTP utilisée : ${ftp} W.`}`,
-    `Globule protocol (Marius Bakken): 5 min steps from ${P.start} to ${steps[steps.length - 1]} W, with a 30 s pause between steps to take a lactate sample. Stop once you pass 5 mmol. ${override ? 'Exact watts, whatever your Zwift FTP.' : `FTP used: ${ftp} W.`}`);
-  return { name, desc, steps, xml: zwoFile(name, desc, blocks, override ? ftp : null), file: `globule-test-paliers-${P.start}w${override ? '-zwift' : ''}.zwo` };
+  const desc = T(`Protocole Globule (Marius Bakken) : paliers de ${P.dur} min de ${P.start} à ${steps[steps.length - 1]} W, 30 s de pause entre chaque pour prélever le lactate. Arrête-toi quand tu dépasses 5 mmol. ${override ? 'Watts exacts, quelle que soit ta FTP Zwift.' : `FTP utilisée : ${ftp} W.`}`,
+    `Globule protocol (Marius Bakken): ${P.dur} min steps from ${P.start} to ${steps[steps.length - 1]} W, with a 30 s pause between steps to take a lactate sample. Stop once you pass 5 mmol. ${override ? 'Exact watts, whatever your Zwift FTP.' : `FTP used: ${ftp} W.`}`);
+  return { name, desc, steps, xml: zwoFile(name, desc, blocks, override ? ftp : null), file: `globule-test-paliers-${P.start}w-plus${P.step}${override ? '-zwift' : ''}.zwo` };
 }
 function zwoTemplate(t, ftp) {
   const tw = targetWatts(t, ftp), G = goldenZone(currentZones());
@@ -2573,8 +2586,8 @@ function ergFile(name, desc, segs, texts) {
     '[COURSE DATA]', ...pts.map(line), '[END COURSE DATA]',
     ...(texts && texts.length ? ['[COURSE TEXT]', ...texts.map(x => `${Math.round(x.at)}\t${x.msg}\t${x.dur || 10}`), '[END COURSE TEXT]'] : []), ''].join('\r\n');
 }
-function ergSteps(start) {
-  const P = proto(), steps = Array.from({ length: P.n }, (_, i) => start + i * P.step);
+function ergSteps(start, step) {
+  const P = { ...proto(), start, step }, steps = Array.from({ length: P.n }, (_, i) => start + i * P.step);
   const segs = [{ dur: 600, from: Math.round(start * 0.6), to: start }], texts = [];
   let t = 600;
   steps.forEach((w, i) => {
@@ -2584,8 +2597,8 @@ function ergSteps(start) {
   });
   segs.push({ dur: 600, from: Math.round(start * 0.8), to: Math.round(start * 0.5) });
   const name = T(`Globule test paliers ${start} W +${P.step}`, `Globule step test ${start} W +${P.step}`);
-  const desc = T(`Paliers de 5 min de ${start} à ${steps[steps.length - 1]} W, 30 s de pause pour le lactate. Arrête-toi à 5 mmol.`, `5 min steps from ${start} to ${steps[steps.length - 1]} W, 30 s lactate pause. Stop at 5 mmol.`);
-  return { steps, file: `globule-test-paliers-${start}w.erg`, text: ergFile(name, desc, segs, texts) };
+  const desc = T(`Paliers de ${P.dur} min de ${start} à ${steps[steps.length - 1]} W, 30 s de pause pour le lactate. Arrête-toi à 5 mmol.`, `${P.dur} min steps from ${start} to ${steps[steps.length - 1]} W, 30 s lactate pause. Stop at 5 mmol.`);
+  return { steps, file: `globule-test-paliers-${start}w-plus${step}.erg`, text: ergFile(name, desc, segs, texts) };
 }
 function ergTemplate(t, w) {
   const segs = [{ dur: 900, from: Math.round(w * 0.5), to: Math.round(w * 0.75) }];
@@ -2602,13 +2615,14 @@ function rouvySheet(id, fmtSel) {
   const t = id === 'steps' ? null : templates().find(x => x.id === id);
   if (id !== 'steps' && !t) return;
   const f = fmtSel || 'erg', ftp = loadFtp(), tw = t ? targetWatts(t, ftp || 250) : null;
-  const field = f === 'zwo'
+  // En passant de .erg à .zwo, on garde ce qui est déjà saisi
+  const cur = $('.sheet:not(.leaving)'), kept = (sel, d) => { const i = cur && cur.dataset.rouvy && $(sel, cur); return i ? i.value : d; };
+  const field = (t ? '' : expFields(kept('#x-start', proto().start), kept('#x-step', proto().step))) + (f === 'zwo'
     ? `<label class="field"><span>${T('Ta FTP dans Rouvy (W)', 'Your FTP in Rouvy (W)')}</span><input class="inp" id="r-ftp" inputmode="numeric" value="${ftp != null ? ftp : ''}" placeholder="${T('ex. 250', 'e.g. 250')}"></label>
        <p class="muted" style="font-size:13px;margin:-4px 0 10px">${T('Le .zwo donne la puissance en % de FTP. Mets la même FTP que dans ton profil Rouvy.', 'A .zwo sets power as a % of FTP. Use the same FTP as in your Rouvy profile.')}</p>`
     : t ? `<label class="field"><span>${T('Watts des intervalles', 'Interval watts')}</span><input class="inp" id="r-w" inputmode="numeric" value="${tw && tw.from !== 'ftp' ? tw.w : ''}" placeholder="${T('ex. 240', 'e.g. 240')}"></label>
        <p class="muted" style="font-size:13px;margin:-4px 0 10px">${tw && tw.from === 'gz' ? T('Milieu de ta Golden Zone, en watts exacts : aucune FTP nécessaire.', 'Middle of your Golden Zone, in exact watts: no FTP needed.') : T('Watts exacts : aucune FTP nécessaire.', 'Exact watts: no FTP needed.')}</p>`
-    : `<label class="field"><span>${T('Premier palier (W)', 'First step (W)')}</span><input class="inp" id="r-start" inputmode="numeric" value="${proto().start}"></label>
-       <p class="muted" style="font-size:13px;margin:-4px 0 10px">${T(`Watts exacts, +${proto().step} W par palier : aucune FTP nécessaire.`, `Exact watts, +${proto().step} W per step: no FTP needed.`)}</p>`;
+    : `<p class="muted" style="font-size:13px;margin:-4px 0 10px">${T('Watts exacts : aucune FTP nécessaire.', 'Exact watts: no FTP needed.')}</p>`);
   const body = `
     <p class="hand" style="margin:0 0 10px">${t ? esc(tplLabel(t.name)) : T('Test paliers', 'Step test')}</p>
     <div class="seg" data-layout-id="rouvy-fmt" role="group" aria-label="${T('Format', 'Format')}" style="margin-bottom:12px">
@@ -2626,15 +2640,14 @@ function rouvySheet(id, fmtSel) {
       if (f === 'zwo') {
         const v = num($('#r-ftp', root).value);
         if (!v || v < 80 || v > 600) { pv.innerHTML = `<span class="hand">${T('Entre ta FTP Rouvy pour voir les watts.', 'Enter your Rouvy FTP to see the watts.')}</span>`; return; }
-        if (!t) { const P = proto(); pv.innerHTML = `<div class="kv"><div><b>${P.n}</b><span>${T('paliers de 5 min', '5 min steps')}</span></div><div><b>${fmt(P.start)} → ${fmt(P.start + (P.n - 1) * P.step)}</b><span>W</span></div><div><b>30 s</b><span>${T('pause lactate', 'lactate pause')}</span></div></div>`; return; }
+        if (!t) { const x = readExp(root), bad = x.err || zwoTooHigh(x.last, Math.round(v)); pv.innerHTML = bad ? `<span class="hand">${bad}</span>` : stepChips(zwoSteps(Math.round(v), x.start, x.step).steps); return; }
         const z = zwoTemplate(t, v);
         pv.innerHTML = `<div class="kv"><div><b>${setsOf(t) > 1 ? setsOf(t) + ' × ' : ''}${t.reps} × ${fmtDur(t.work)}</b><span>${T('intervalles', 'intervals')}</span></div><div><b>${z.target}</b><span>W (${Math.round(z.target / v * 100)} % FTP)</span></div><div><b>${fmtDur(t.rest)}</b><span>${T('récup', 'recovery')}</span></div></div>`;
         return;
       }
       if (!t) {
-        const st = num($('#r-start', root).value);
-        if (!st || st < 50 || st > 500) { pv.innerHTML = `<span class="hand">${T('Entre un départ entre 50 et 500 W.', 'Enter a start between 50 and 500 W.')}</span>`; return; }
-        pv.innerHTML = `<div class="tpl-steps">${ergSteps(Math.round(st)).steps.map((w, i) => `<span class="chip">${i + 1}. <b>${w} W</b></span>`).join('')}</div>`;
+        const x = readExp(root);
+        pv.innerHTML = x.err ? `<span class="hand">${x.err}</span>` : stepChips(ergSteps(x.start, x.step).steps);
         return;
       }
       const w = num($('#r-w', root).value);
@@ -2949,32 +2962,29 @@ function btNote(root) {
 }
 setInterval(() => { if (BT.hr.st !== 'off' || BT.tm.st !== 'off') updBT(); }, 1000);
 
-// Test paliers pour Zwift : on demande seulement les watts de départ. ftpOverride fixe une FTP de référence
+// Test paliers pour Zwift : on demande les watts de départ et les watts par palier. ftpOverride fixe une FTP de référence
 // égale au dernier palier, donc Zwift affiche les watts exacts quelle que soit la FTP du profil.
 function zwiftSheet() {
   const P = proto();
   openSheet(T('Test paliers pour Zwift', 'Step test for Zwift'), `
-    <p class="hand" style="margin:0 0 10px">${T('Préparons l\'expérience : à combien de watts tu veux commencer ?', "Let's set up the experiment: how many watts do you want to start at?")}</p>
-    <label class="field"><span>${T('Premier palier (W)', 'First step (W)')}</span><input class="inp" id="z-start" inputmode="numeric" value="${P.start}"></label>
+    <p class="hand" style="margin:0 0 10px">${T('Préparons l\'expérience : à combien de watts tu commences, et combien tu ajoutes à chaque palier ?', "Let's set up the experiment: how many watts do you start at, and how many do you add each step?")}</p>
+    ${expFields(P.start, P.step)}
     <div class="result" id="z-preview"></div>
     <p class="err" role="alert"></p>
     <button class="btn rose block" data-act="zwift-dl">${T('Télécharger pour Zwift (.zwo)', 'Download for Zwift (.zwo)')}</button>
-    <p class="muted" style="font-size:13px;margin:12px 0 0">${T(`Paliers de 5 min, +${P.step} W, ${P.n} paliers, 30 s de pause pour le lactate. Sur ordinateur, copie le fichier dans Documents/Zwift/Workouts/ puis ton numéro Zwift ; il apparaît dans Entraînements, catégorie Custom Workouts.`,
-      `5 min steps, +${P.step} W, ${P.n} steps, 30 s lactate pause. On a computer, copy the file into Documents/Zwift/Workouts/ then your Zwift ID folder; it shows up under Workouts, in Custom Workouts.`)}</p>`, root => {
+    <p class="muted" style="font-size:13px;margin:12px 0 0">${T(`${P.n} paliers de ${P.dur} min, 30 s de pause pour le lactate. Sur ordinateur, copie le fichier dans Documents/Zwift/Workouts/ puis ton numéro Zwift ; il apparaît dans Entraînements, catégorie Custom Workouts.`,
+      `${P.n} steps of ${P.dur} min, 30 s lactate pause. On a computer, copy the file into Documents/Zwift/Workouts/ then your Zwift ID folder; it shows up under Workouts, in Custom Workouts.`)}</p>`, root => {
     const upd = () => {
-      const st = num($('#z-start', root).value), pv = $('#z-preview', root);
-      if (!st || st < 50 || st > 500) { pv.innerHTML = `<span class="hand">${T('Entre un départ entre 50 et 500 W.', 'Enter a start between 50 and 500 W.')}</span>`; return; }
-      const z = zwoSteps(1, Math.round(st), false);
-      pv.innerHTML = `<div class="tpl-steps">${z.steps.map((w, i) => `<span class="chip">${i + 1}. <b>${w} W</b></span>`).join('')}</div>`;
+      const x = readExp(root);
+      $('#z-preview', root).innerHTML = x.err ? `<span class="hand">${x.err}</span>` : stepChips(zwoSteps(x.last, x.start, x.step, true).steps);
     };
     root.addEventListener('input', upd); upd();
   });
 }
 function zwiftDownload(root) {
-  const st = num($('#z-start', root).value);
-  if (!st || st < 50 || st > 500) { $('.err', root).textContent = T('Départ entre 50 et 500 W attendu.', 'Start between 50 and 500 W expected.'); return; }
-  const start = Math.round(st), P = proto(), ref = start + (P.n - 1) * P.step;
-  const z = zwoSteps(ref, start, true);
+  const x = readExp(root);
+  if (x.err) { $('.err', root).textContent = x.err; return; }
+  const z = zwoSteps(x.last, x.start, x.step, true);
   downloadFile(z.file, z.xml, 'application/xml');
   toast(T('Protocole prêt pour Zwift', 'Protocol ready for Zwift'), true);
 }
@@ -2985,13 +2995,15 @@ async function rouvyDownload(root, id, f) {
     const v = num($('#r-ftp', root).value);
     if (!v || v < 80 || v > 600) return err(T('FTP entre 80 et 600 W attendue.', 'FTP between 80 and 600 W expected.'));
     const ftp = Math.round(v);
+    const x = t ? null : readExp(root), bad = x && (x.err || zwoTooHigh(x.last, ftp));
+    if (bad) return err(bad);
     await saveFtp(ftp);
-    const z = t ? zwoTemplate(t, ftp) : zwoSteps(ftp);
+    const z = t ? zwoTemplate(t, ftp) : zwoSteps(ftp, x.start, x.step);
     downloadFile(z.file, z.xml, 'application/xml');
   } else if (!t) {
-    const st = num($('#r-start', root).value);
-    if (!st || st < 50 || st > 500) return err(T('Départ entre 50 et 500 W attendu.', 'Start between 50 and 500 W expected.'));
-    const e = ergSteps(Math.round(st));
+    const x = readExp(root);
+    if (x.err) return err(x.err);
+    const e = ergSteps(x.start, x.step);
     downloadFile(e.file, e.text, 'text/plain');
   } else {
     const w = num($('#r-w', root).value);
