@@ -2566,7 +2566,9 @@ function zwoTemplate(t, ftp) {
   const slug = String(t.name).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'seance';
   return { name, desc, xml: zwoFile(name, desc, blocks), file: `globule-${slug}.zwo`, target: tw.w };
 }
-function downloadFile(name, text, type) {
+// Type binaire exprès : avec text/plain, l'iPhone ajoute .txt au nom et Rouvy refuse le fichier
+function downloadFile(name, text) {
+  const type = 'application/octet-stream';
   const blob = new Blob([text], { type });
   const file = typeof File === 'function' ? new File([blob], name, { type }) : null;
   if (isPhone() && file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(() => {}); return; }
@@ -2583,7 +2585,7 @@ function ergFile(name, desc, segs, texts) {
   const ascii = v => String(v).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[“”«»]/g, '"').replace(/[’]/g, "'").replace(/[^\x20-\x7E]/g, '');
   name = ascii(name); desc = ascii(desc); texts = (texts || []).map(x => ({ ...x, msg: ascii(x.msg) }));
   return ['[COURSE HEADER]', 'VERSION = 2', 'UNITS = ENGLISH', `DESCRIPTION = ${desc.replace(/\s+/g, ' ')}`, `FILE NAME = ${name}`, 'MINUTES WATTS', '[END COURSE HEADER]',
-    '[COURSE DATA]', ...pts.map(line), '[END COURSE DATA]',
+    '[COURSE DATA]', ...pts.map(line).filter((l, i, a) => l !== a[i - 1]), '[END COURSE DATA]',
     ...(texts && texts.length ? ['[COURSE TEXT]', ...texts.map(x => `${Math.round(x.at)}\t${x.msg}\t${x.dur || 10}`), '[END COURSE TEXT]'] : []), ''].join('\r\n');
 }
 function ergSteps(start, step) {
@@ -2705,7 +2707,7 @@ function rampPanel() {
 }
 function rampDownload(w, f) {
   const r = f === 'zwo' ? zwoRamp(w) : ergRamp(w);
-  downloadFile(r.file, r.text, f === 'zwo' ? 'application/xml' : 'text/plain');
+  downloadFile(r.file, r.text);
 }
 async function rampAll() {
   for (const w of rampStarts()) { rampDownload(w, 'erg'); await new Promise(r => setTimeout(r, 450)); }
@@ -2985,7 +2987,7 @@ function zwiftDownload(root) {
   const x = readExp(root);
   if (x.err) { $('.err', root).textContent = x.err; return; }
   const z = zwoSteps(x.last, x.start, x.step, true);
-  downloadFile(z.file, z.xml, 'application/xml');
+  downloadFile(z.file, z.xml);
   toast(T('Protocole prêt pour Zwift', 'Protocol ready for Zwift'), true);
 }
 async function rouvyDownload(root, id, f) {
@@ -2999,17 +3001,17 @@ async function rouvyDownload(root, id, f) {
     if (bad) return err(bad);
     await saveFtp(ftp);
     const z = t ? zwoTemplate(t, ftp) : zwoSteps(ftp, x.start, x.step);
-    downloadFile(z.file, z.xml, 'application/xml');
+    downloadFile(z.file, z.xml);
   } else if (!t) {
     const x = readExp(root);
     if (x.err) return err(x.err);
     const e = ergSteps(x.start, x.step);
-    downloadFile(e.file, e.text, 'text/plain');
+    downloadFile(e.file, e.text);
   } else {
     const w = num($('#r-w', root).value);
     if (!w || w < 50 || w > 600) return err(T('Watts entre 50 et 600 attendus.', 'Watts between 50 and 600 expected.'));
     const e = ergTemplate(t, Math.round(w));
-    downloadFile(e.file, e.text, 'text/plain');
+    downloadFile(e.file, e.text);
   }
   toast(T('Fichier prêt pour Rouvy, à toi de rouler', 'File ready for Rouvy, your turn to ride'), true);
 }
