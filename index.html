@@ -2575,17 +2575,24 @@ function downloadFile(name, text) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+// Rouvy aplatit les rampes d'un .erg et fusionne avec elles le palier qui les suit : une rampe (from, to)
+// s'écrit donc en blocs de 5 min à watts fixes
+const flatSegs = segs => segs.flatMap(g => {
+  if (g.to == null || g.to === g.from) return [{ dur: g.dur, from: g.from }];
+  const n = Math.max(2, Math.round(g.dur / 300));
+  return Array.from({ length: n }, (_, i) => ({ dur: g.dur / n, from: Math.round(g.from + (g.to - g.from) * (i + 0.5) / n) }));
+});
 // Fichier .erg : minutes et watts absolus, aucune FTP nécessaire. Les points se suivent en ligne droite,
 // donc un palier s'écrit avec deux points à la même minute (fin du précédent, début du suivant).
 function ergFile(name, desc, segs, texts) {
   const pts = []; let t = 0;
-  segs.forEach(g => { pts.push([t, g.from]); t += g.dur; pts.push([t, g.to == null ? g.from : g.to]); });
+  flatSegs(segs).forEach(g => { pts.push([t, g.from]); t += g.dur; pts.push([t, g.from]); });
   const line = ([m, w]) => `${(m / 60).toFixed(2)}\t${Math.round(w)}`;
   // Format ancien : texte en ASCII seulement, sans accents ni guillemets typographiques
   const ascii = v => String(v).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[“”«»]/g, '"').replace(/[’]/g, "'").replace(/[^\x20-\x7E]/g, '');
   name = ascii(name); desc = ascii(desc); texts = (texts || []).map(x => ({ ...x, msg: ascii(x.msg) }));
   return ['[COURSE HEADER]', 'VERSION = 2', 'UNITS = ENGLISH', `DESCRIPTION = ${desc.replace(/\s+/g, ' ')}`, `FILE NAME = ${name}`, 'MINUTES WATTS', '[END COURSE HEADER]',
-    '[COURSE DATA]', ...pts.map(line).filter((l, i, a) => l !== a[i - 1]), '[END COURSE DATA]',
+    '[COURSE DATA]', ...pts.map(line), '[END COURSE DATA]',
     ...(texts && texts.length ? ['[COURSE TEXT]', ...texts.map(x => `${Math.round(x.at)}\t${x.msg}\t${x.dur || 10}`), '[END COURSE TEXT]'] : []), ''].join('\r\n');
 }
 function ergSteps(start, step) {
